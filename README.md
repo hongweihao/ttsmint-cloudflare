@@ -1,41 +1,47 @@
-# TTSMint Self-Hosted
+# TTSMint for Cloudflare Workers
 
 English | [简体中文](./README.zh-CN.md)
 
-**Deploy your own OpenAI-compatible TTS & MCP server on Cloudflare Workers (zero VPS).** Includes a clean English Web UI, MP3 + SRT/VTT subtitles, MCP Streamable HTTP & ChatGPT OAuth, local username/password authentication, and shared usage quotas.
+Self-hosted, OpenAI-compatible text-to-speech and MCP server running directly on Cloudflare Workers — no VPS or Docker required. Includes an English Web UI, MP3 + SRT/VTT subtitles, ChatGPT OAuth, local accounts, and built-in usage quotas.
 
-- **Repository:** [https://github.com/hongweihao/ttsmint-cloudflare](https://github.com/hongweihao/ttsmint-cloudflare)
-- **Try online (no sign-up required):** [https://ttsmint.com/](https://ttsmint.com/)
+**Try it online (no sign-up):** [https://ttsmint.com/](https://ttsmint.com/)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fhongweihao%2Fttsmint-cloudflare)
 
 <p align="center">
-  <img src="./docs/images/web-ui-tts.png" alt="TTSMint Self-Hosted Web UI generating MP3 audio and SRT subtitles" width="48%" />
-  <img src="./docs/images/mcp-api-settings.png" alt="TTSMint Self-Hosted Settings page for MCP, ChatGPT OAuth, and API keys" width="48%" />
+  <img src="./docs/images/web-ui-tts.png" alt="TTSMint Web UI generating MP3 audio and SRT subtitles" width="48%" />
+  <img src="./docs/images/mcp-api-settings.png" alt="TTSMint Settings page for MCP, ChatGPT OAuth, and API keys" width="48%" />
 </p>
 
-## Why TTSMint Self-Hosted?
+## Highlights
 
-1. **Zero-VPS Cloudflare Workers** — Pure TypeScript implementation of the Edge online TTS WebSocket protocol running directly on Cloudflare Workers, D1, and private R2 with no Docker container or VPS to maintain.
-2. **OpenAI-Compatible TTS API + Subtitles** — Exposes `POST /v1/audio/speech`, `POST /v1/audio/speech_subtitles`, `GET /v1/voices`, and `GET /health` (`/healthz`), returning streamed MP3 audio or base64 MP3 with synchronized SRT/VTT subtitles.
-3. **Native MCP Streamable HTTP + ChatGPT OAuth** — Supports generic MCP clients via Bearer API keys and ChatGPT Web via OAuth 2.1, including inline audio playback, signed 24-hour private R2 download links, and `list_recent_generations` recovery.
-4. **Built-in Security & Quotas** — Includes local username/password authentication, admin-issued one-time invite and password reset tokens, per-user API keys, strict CSP/HSTS headers, and atomic D1 daily/concurrency limits shared across Web UI, API, and MCP.
+- **Pure Cloudflare Workers:** TypeScript implementation of the Edge online TTS WebSocket protocol running on Workers, D1, and private R2 — zero servers to manage.
+- **OpenAI-compatible API + Subtitles:** Drop-in `POST /v1/audio/speech`, plus `POST /v1/audio/speech_subtitles` (MP3 + SRT/VTT) and `GET /v1/voices`.
+- **MCP & ChatGPT OAuth:** Works with any Streamable HTTP MCP client (via API key) and ChatGPT Web (via OAuth 2.1), with inline audio playback and signed 24-hour R2 download links.
+- **Private by default:** Built-in username/password login, admin invite & password-reset codes, personal API keys, and shared daily/concurrency limits so a public URL stays safe.
 
 ## One-Click Deploy to Cloudflare
 
-1. Sign in to Cloudflare, enable a `workers.dev` subdomain under **Workers & Pages**, and activate **R2** in the Cloudflare dashboard. Cloudflare's free tier covers light personal usage; R2 usage beyond free allowances is billed at platform rates ([R2 Getting Started](https://developers.cloudflare.com/r2/get-started/) · [R2 Pricing](https://developers.cloudflare.com/r2/pricing/)).
-2. Prepare **3 independent random secrets** (no cloning, no Node.js, and no CLI required):
-   - **Recommended (zero CLI):** Generate **3 separate random passwords/secrets** in your password manager (each **at least 32 characters**, **no spaces**, and for `MCP_DOWNLOAD_SIGNING_KEYS`, avoid starting a plain string with `{` unless using the JSON key-ring format). Advanced users who need key rotation can still pass the JSON key-ring format `{"activeKeyId":"v1","keys":{"v1":"<43-char-base64url>"}}` for `MCP_DOWNLOAD_SIGNING_KEYS`.
-   - **Optional terminal one-liner (no clone, no Node.js):** Run `openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n'` three times to generate three independent 43-character secrets.
-3. Click the **Deploy to Cloudflare** button above, connect your GitHub or GitLab account, and choose your Cloudflare account and Worker name. The wizard provisions a D1 database and a private R2 bucket automatically. Keep the default build command (`npm run build`) and deploy command (`npm run deploy`), which runs D1 migrations before deploying ([Cloudflare Deploy Buttons Docs](https://developers.cloudflare.com/workers/platform/deploy-buttons/)).
-4. Set `PUBLIC_ORIGIN` to your Worker's HTTPS origin (for example `https://<worker-name>.<your-subdomain>.workers.dev`, with no trailing slash), and enter the three secrets from Step 2 (`LOCAL_AUTH_PEPPER`, `LOCAL_AUTH_SETUP_TOKEN`, `MCP_DOWNLOAD_SIGNING_KEYS`) in the **Secret** fields. If the wizard skips variables, update `PUBLIC_ORIGIN` in `wrangler.toml` of your forked repository, add the three secrets under **Worker → Settings → Variables and Secrets**, and redeploy. Keep the R2 bucket private.
-5. Open `https://<your-worker>/account/local/`. On first visit you will see **Create administrator account**. Enter a username, a password of at least 12 characters, and the setup code (`LOCAL_AUTH_SETUP_TOKEN`). Once the admin account is created, you may remove `LOCAL_AUTH_SETUP_TOKEN` from your Worker secrets. Admins can issue one-time invite codes and password reset codes from **Manage account**.
+1. **Enable R2 in Cloudflare:** Make sure your Cloudflare account has a `workers.dev` subdomain enabled and [R2 activated](https://developers.cloudflare.com/r2/get-started/) (the free tier covers light personal use; see [R2 pricing](https://developers.cloudflare.com/r2/pricing/)).
+2. **Click Deploy:** Click the **Deploy to Cloudflare** button above, connect GitHub/GitLab, and pick a Worker name. Keep the default build (`npm run build`) and deploy (`npm run deploy`) commands — D1 and private R2 are provisioned automatically.
+3. **Configure variables & secrets:** Fill in the following values during setup (or later under **Worker → Settings → Variables and Secrets**, then redeploy):
 
-When updating the repository later, Cloudflare Workers Builds rebuilds the static site and `npm run deploy` applies only new D1 migrations. If you bind a custom domain, update `PUBLIC_ORIGIN` to match and reconnect any OAuth clients using the new origin.
+| Name | Type | Value |
+| --- | --- | --- |
+| `PUBLIC_ORIGIN` | Variable | Your Worker's HTTPS URL, e.g. `https://ttsmint-self-hosted.<subdomain>.workers.dev` (no trailing slash) |
+| `LOCAL_AUTH_PEPPER` | Secret | Any random string (32+ chars, no spaces) — **back this up**, password verification depends on it |
+| `LOCAL_AUTH_SETUP_TOKEN` | Secret | Any random string (32+ chars, no spaces) — one-time setup code to create the first admin |
+| `MCP_DOWNLOAD_SIGNING_KEYS` | Secret | Any random string (32+ chars, no spaces) — signs 24-hour audio download links |
+
+> Tip: Use your password manager to generate 3 separate random strings, or run `openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n'` three times. `MCP_DOWNLOAD_SIGNING_KEYS` also accepts a JSON key-ring (`{"activeKeyId":"v1","keys":{"v1":"..."}}`) if you need zero-downtime key rotation.
+
+4. **Create your admin account:** Open `https://<your-worker>/account/local/`, enter a username, password (12+ chars), and your `LOCAL_AUTH_SETUP_TOKEN`. Once created, you can delete `LOCAL_AUTH_SETUP_TOKEN` from Worker secrets.
+
+> Future updates rebuild automatically via Workers Builds and apply only new D1 migrations. If you attach a custom domain later, update `PUBLIC_ORIGIN` to match and reconnect OAuth clients.
 
 ## Manual CLI Deploy
 
-Prepare **Node.js 22.23.4+**, a Cloudflare account with **R2** activated, and an enabled `workers.dev` subdomain. The commands below use the default resource names from `wrangler.toml`—adjust them if desired.
+Requires **Node.js 22.23.4+**, a Cloudflare account with R2 enabled, and a `workers.dev` subdomain.
 
 ```sh
 git clone https://github.com/hongweihao/ttsmint-cloudflare.git
@@ -46,7 +52,7 @@ npx wrangler d1 create ttsmint-self-hosted
 npx wrangler r2 bucket create ttsmint-self-hosted-mcp-outputs
 ```
 
-Copy the returned `database_id` into `[[d1_databases]]` in `wrangler.toml`, and set `PUBLIC_ORIGIN` under `[vars]` to your HTTPS origin (without a trailing slash). If you renamed the Worker, D1 database, or R2 bucket, update `name`, `database_name`, or `bucket_name` accordingly.
+Paste the returned `database_id` into `wrangler.toml`, set `PUBLIC_ORIGIN` under `[vars]`, generate secrets, and deploy:
 
 ```sh
 (umask 077 && node scripts/generate-secrets.mjs > .dev.vars)
@@ -54,9 +60,9 @@ npm run build
 npm run deploy -- --secrets-file .dev.vars
 ```
 
-Keep `LOCAL_AUTH_PEPPER` safe—existing password hashes depend on it. On subsequent updates, reuse the same secrets and run `npm run build && npm run deploy`. After the first remote deploy, visit `/account/local/` to create your administrator account.
+Then visit `https://<your-worker>/account/local/` to create your admin account. Keep `LOCAL_AUTH_PEPPER` safe across future deployments (`npm run build && npm run deploy`).
 
-## Local Development & Verification
+## Local Development
 
 ```sh
 npm ci
@@ -66,9 +72,9 @@ npm run build
 npm run dev -- --var PUBLIC_ORIGIN:http://localhost:8787
 ```
 
-Open `http://localhost:8787/account/local/` in your browser and use the `LOCAL_AUTH_SETUP_TOKEN` value from `.dev.vars` to initialize the administrator account. Note that connecting ChatGPT Web requires a publicly reachable HTTPS deployment.
+Open `http://localhost:8787/account/local/` and use `LOCAL_AUTH_SETUP_TOKEN` from `.dev.vars` to initialize the admin account. (ChatGPT OAuth requires a public HTTPS URL.)
 
-Run the full verification suite locally before opening a pull request:
+Run all local checks:
 
 ```sh
 npm run typecheck
@@ -77,39 +83,19 @@ npm run build
 npm test
 ```
 
-## Project Structure & Documentation
+## OpenAI-Compatible API
 
-```text
-.
-├── .github/workflows/ci.yml  # CI: typecheck, astro check, build, vitest
-├── docs/ARCHITECTURE.md      # System topology, auth, D1, R2 & security design
-├── migrations/               # D1 SQLite migrations (0001..0016)
-├── scripts/                  # Secret generator helper
-├── site/                     # Astro static Web UI & client modules
-├── src/                      # Cloudflare Worker (auth, oauth, mcp, speech, voices)
-├── test/                     # Standalone Vitest unit & SQLite integration tests
-├── CONTRIBUTING.md           # Contribution workflow & standards
-├── SECURITY.md               # Security architecture & vulnerability reporting
-└── wrangler.toml             # Worker, D1, R2, and cron configuration
-```
+Sign in and create an API key at `/account/settings/#mcp`. The same Bearer key works for both the TTS API and generic MCP clients.
 
-- [Architecture Guide](./docs/ARCHITECTURE.md)
-- [Security Policy](./SECURITY.md)
-- [Contributing Guide](./CONTRIBUTING.md)
-
-## OpenAI-Compatible API Examples
-
-Sign in to your instance and create a personal API key under `/account/settings/#mcp`. The same key works for both the OpenAI-compatible speech API and generic MCP clients.
-
-### 1. List available voices (`GET /v1/voices`)
+### List voices (`GET /v1/voices`)
 
 ```sh
 curl -s https://<your-worker>/v1/voices | head -c 500
 ```
 
-Each entry returns a stable `ShortName` ID (e.g. `v_a7140b65` for `en-US-AvaMultilingualNeural`, `v_fc7eb711` for `zh-CN-XiaoxiaoNeural`) and `FriendlyName` (Edge voice name in self-hosted mode).
+Returns stable voice IDs (`ShortName`, e.g. `v_a7140b65`) along with Edge voice names (`FriendlyName`).
 
-### 2. Generate MP3 audio (`POST /v1/audio/speech`)
+### Generate MP3 (`POST /v1/audio/speech`)
 
 ```sh
 curl -X POST https://<your-worker>/v1/audio/speech \
@@ -118,16 +104,16 @@ curl -X POST https://<your-worker>/v1/audio/speech \
   -d '{
     "model": "tts-1",
     "voice": "alloy",
-    "input": "Hello from TTSMint self-hosted.",
+    "input": "Hello from TTSMint.",
     "response_format": "mp3",
     "speed": 1.0
   }' \
   --output speech.mp3
 ```
 
-You can pass standard OpenAI voice aliases (`alloy`, `nova`, `shimmer`, `ash`, `echo`, `coral`, `sage`, `fable`, `onyx`) or any `ShortName` returned by `GET /v1/voices`.
+Supports OpenAI voice aliases (`alloy`, `nova`, `shimmer`, `ash`, `echo`, `coral`, `sage`, `fable`, `onyx`) as well as any `ShortName` from `GET /v1/voices`.
 
-### 3. Generate MP3 + SRT/VTT subtitles (`POST /v1/audio/speech_subtitles`)
+### Generate MP3 + Subtitles (`POST /v1/audio/speech_subtitles`)
 
 ```sh
 curl -X POST https://<your-worker>/v1/audio/speech_subtitles \
@@ -135,15 +121,15 @@ curl -X POST https://<your-worker>/v1/audio/speech_subtitles \
   -H "Content-Type: application/json" \
   -d '{
     "voice": "v_a7140b65",
-    "input": "Hello from TTSMint self-hosted with synchronized subtitles.",
+    "input": "Hello from TTSMint with synchronized subtitles.",
     "subtitle_format": "srt",
     "speed": 1.0
   }'
 ```
 
-Returns JSON containing `audio_content_base64`, `subtitle_format`, and `subtitle_content`.
+Returns JSON with `audio_content_base64`, `subtitle_format`, and `subtitle_content`.
 
-### 4. Python OpenAI SDK
+### Python OpenAI SDK
 
 ```python
 from openai import OpenAI
@@ -156,54 +142,62 @@ client = OpenAI(
 with client.audio.speech.with_streaming_response.create(
     model="tts-1",
     voice="alloy",
-    input="Hello from TTSMint self-hosted via the OpenAI Python SDK.",
+    input="Hello from TTSMint via the OpenAI Python SDK.",
     response_format="mp3",
 ) as response:
     response.stream_to_file("output.mp3")
 ```
 
-## Connecting MCP Clients & ChatGPT Web (OAuth)
+## MCP & ChatGPT Integration
 
-**Generic MCP Clients** use Streamable HTTP. Sign in and create an API key at `/account/settings/#mcp`, then configure:
+### Generic MCP clients (Streamable HTTP)
 
-- **Server URL:** `https://<your-worker>/mcp`
-- **Authorization Header:** `Authorization: Bearer <your-api-key>`
+Create an API key at `/account/settings/#mcp` and configure:
 
-Available tools include `list_voices`, `generate_speech`, and `list_recent_generations`.
+- **URL:** `https://<your-worker>/mcp`
+- **Header:** `Authorization: Bearer <your-api-key>`
 
-**ChatGPT Web (OAuth)** works in workspaces that allow custom MCP connectors ([OpenAI Custom MCP Docs](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)). Configure your connector URL as `https://<your-worker>/mcp` with **OAuth**:
+Exposed tools: `list_voices`, `generate_speech`, and `list_recent_generations`.
 
-1. Choose manual OAuth client setup in ChatGPT and copy the redirect/callback URL shown in the UI. Register that callback URL in your instance at `/account/settings/#oauth`.
-2. Paste the generated **Client ID** back into ChatGPT and leave **Client Secret** empty. If prompted for a token endpoint authentication method, select `none`.
-3. If scopes are configurable, set `voices:read speech:generate generations:read offline_access`. Sign in with your local username and password on the consent page to authorize.
-4. Test `list_voices`, then call `generate_speech` with `delivery=download` for inline player widgets and signed 24-hour R2 download links. Use `list_recent_generations` to recover recent outputs without re-generating.
+### ChatGPT Web (OAuth)
 
-## Free Quotas & Configuration
+In workspaces that support custom MCP connectors ([OpenAI docs](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)), add `https://<your-worker>/mcp` with **OAuth**:
 
-Web UI, API keys, and ChatGPT OAuth share the same per-account and instance-wide quotas, reset daily at `00:00 UTC`. Reading existing download results does not consume generation quota. Configure limits in `wrangler.toml` under `[vars]`:
+1. Choose manual OAuth setup in ChatGPT, copy the callback URL, and register it at `/account/settings/#oauth`.
+2. Paste the generated **Client ID** back into ChatGPT, leave **Client Secret** empty, and pick token auth method `none` if prompted.
+3. If scopes are configurable, set `voices:read speech:generate generations:read offline_access`, then sign in on the consent page to authorize.
+4. Test `list_voices` and `generate_speech` (`delivery=download` returns an inline player and a 24-hour signed download link; `list_recent_generations` recovers recent outputs without using quota).
 
-| Variable | Default | Upper Bound | Description |
+## Usage Quotas
+
+Web UI, API keys, and ChatGPT OAuth share the same per-account and instance-wide limits, reset daily at `00:00 UTC`. Adjust under `[vars]` in `wrangler.toml`:
+
+| Variable | Default | Max | Description |
 | --- | --- | --- | --- |
-| `MCP_FREE_MAX_INPUT_CHARACTERS` | `2000` | `5000` | Maximum Unicode characters per request |
-| `MCP_FREE_DAILY_REQUESTS_PER_USER` | `20` | `1000` | Daily generation attempts per account |
-| `MCP_FREE_DAILY_CHARACTERS_PER_USER` | `10000` | `1000000` | Daily input characters per account |
-| `MCP_FREE_DAILY_REQUESTS` | `100` | `1000` | Daily generation attempts across the instance |
-| `MCP_FREE_CONCURRENCY` | `2` | `10` | Instance concurrent syntheses (max `1` per account) |
+| `MCP_FREE_MAX_INPUT_CHARACTERS` | `2000` | `5000` | Max Unicode characters per request |
+| `MCP_FREE_DAILY_REQUESTS_PER_USER` | `20` | `1000` | Daily requests per account |
+| `MCP_FREE_DAILY_CHARACTERS_PER_USER` | `10000` | `1000000` | Daily characters per account |
+| `MCP_FREE_DAILY_REQUESTS` | `100` | `1000` | Daily requests across the instance |
+| `MCP_FREE_CONCURRENCY` | `2` | `10` | Instance concurrent generations (`1` per account) |
 
-Synthesis relies on the upstream speech service; follow applicable terms and honor `Retry-After` headers when rate-limited.
+## Project Structure & Docs
+
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system topology, auth flow, D1 schema, R2 lifecycle, and security model
+- [`SECURITY.md`](./SECURITY.md) — security model and vulnerability reporting
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — development workflow and PR checklist
 
 ## Troubleshooting
 
-| Symptom | What to check |
+| Issue | What to check |
 | --- | --- |
-| Build succeeds, login reports untrusted origin | Ensure `PUBLIC_ORIGIN` exactly matches your browser's origin (scheme, host, and port, no trailing slash) and redeploy the Worker. |
-| Admin setup form unavailable | Confirm D1 migrations succeeded and `LOCAL_AUTH_PEPPER` + `LOCAL_AUTH_SETUP_TOKEN` are set. If an admin already exists, sign in or use a password reset code. |
-| Rotating secrets after accounts exist | Existing password hashes depend on `LOCAL_AUTH_PEPPER`; always preserve and reuse the original value across upgrades. |
-| MCP download links fail | Verify private R2 bucket `MCP_OUTPUTS` is bound and `MCP_DOWNLOAD_SIGNING_KEYS` is a valid secret (at least 32 characters without whitespace, or a valid JSON key-ring such as the output from `scripts/generate-secrets.mjs`). |
-| ChatGPT cannot find tools or OAuth callback fails | Confirm `/mcp` is served over public HTTPS, the registered callback URL matches ChatGPT's UI character-for-character, and your workspace permits custom MCP servers. |
+| Login says untrusted origin | Make sure `PUBLIC_ORIGIN` matches your browser URL's exact origin (no trailing slash) and redeploy. |
+| Admin setup form not shown | Check that D1 migrations ran and `LOCAL_AUTH_PEPPER` + `LOCAL_AUTH_SETUP_TOKEN` are set. If an admin already exists, sign in or use a reset code. |
+| Existing accounts fail to sign in after redeploy | Password hashes depend on `LOCAL_AUTH_PEPPER`; always keep the original value. |
+| Download links fail | Verify private R2 bucket `MCP_OUTPUTS` is bound and `MCP_DOWNLOAD_SIGNING_KEYS` is set (32+ chars or valid JSON key-ring). |
+| ChatGPT cannot connect | Confirm `/mcp` is reachable over public HTTPS and the registered callback URL matches ChatGPT exactly. |
 
-## Upstream, Disclaimer & License
+## Disclaimer & License
 
-- **Protocol & Upstream Attribution:** TTSMint Self-Hosted implements the Microsoft Edge online TTS WebSocket protocol in pure TypeScript, ported from [`rany2/edge-tts`](https://github.com/rany2/edge-tts).
-- **Intended Use & Disclaimer:** Designed for **personal and developer self-hosting**. Because synthesis depends on a third-party online endpoint whose availability and policies may change without notice, this software is provided **without an enterprise SLA**. Users remain solely responsible for complying with applicable third-party terms, content policies, and local laws.
-- **Licenses:** Licensed under **GPL-3.0**—see [LICENSE](./LICENSE) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) (upstream `edge-tts` notices are preserved in [LICENSES/edge-tts.txt](./LICENSES/edge-tts.txt)).
+- **Upstream protocol:** Pure TypeScript port of the Microsoft Edge online TTS WebSocket protocol, derived from [`rany2/edge-tts`](https://github.com/rany2/edge-tts).
+- **Intended use:** Built for **personal and developer self-hosting**. Synthesis depends on a third-party online service with no enterprise SLA; users are responsible for complying with applicable terms and local laws.
+- **License:** GPL-3.0 — see [LICENSE](./LICENSE), [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md), and [LICENSES/edge-tts.txt](./LICENSES/edge-tts.txt).
