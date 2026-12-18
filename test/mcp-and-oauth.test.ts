@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bytesToBase64Url, randomToken } from "../src/auth/crypto";
 import { synthesize } from "../src/communicate";
+import { signDownloadCapability, signingConfigIsUsable, verifyDownloadCapability } from "../src/mcp-files/signing";
 import type { Env } from "../src/env";
 import worker from "../src/self-hosted";
 import { createMemoryR2Bucket, createTestDatabase } from "./helpers/sqlite";
@@ -208,5 +209,72 @@ describe("MCP discovery, OAuth 2.1 PKCE, and Streamable HTTP tools", () => {
     });
     expect(unauth.status).toBe(401);
     expect(unauth.headers.get("WWW-Authenticate")).toContain("oauth-protected-resource/mcp");
+  });
+
+  it("supports plain-string MCP_DOWNLOAD_SIGNING_KEYS, rejects weak values, and keeps JSON rotation compatible", async () => {
+    const plainSecret = "Kx9#mP2$vL8@qR5!wZ3&nB7*tY4^jF6%99";
+    const plainEnv = { MCP_DOWNLOAD_SIGNING_KEYS: `  ${plainSecret}  ` };
+    expect(signingConfigIsUsable(plainEnv)).toBe(true);
+    const plainCap = await signDownloadCapability(
+      { v: 1, generationId: "gen-plain", fileKind: "audio", credentialId: "cred-1", expiresAt: 9999999999 },
+      plainEnv,
+    );
+    expect(await verifyDownloadCapability(
+      plainCap,
+      { generationId: "gen-plain", fileKind: "audio", credentialId: "cred-1" },
+      plainEnv,
+      1,
+    )).toMatchObject({ valid: true, expired: false, capability: { keyId: "default" } });
+
+    for (const invalid of ["", "   ", "too-short-secret", "a".repeat(20) + " " + "b".repeat(20), "{invalid-json"]) {
+      expect(signingConfigIsUsable({ MCP_DOWNLOAD_SIGNING_KEYS: invalid })).toBe(false);
+      await expect(signDownloadCapability(
+        { v: 1, generationId: "gen-bad", fileKind: "audio", credentialId: "cred-1", expiresAt: 9999999999 },
+        { MCP_DOWNLOAD_SIGNING_KEYS: invalid },
+      )).rejects.toThrow();
+    }
+
+    const k1 = randomToken();
+    const k2 = randomToken();
+    const v1Only = { MCP_DOWNLOAD_SIGNING_KEYS: JSON.stringify({ activeKeyId: "v1", keys: { v1: k1 } }) };
+    const rotated = { MCP_DOWNLOAD_SIGNING_KEYS: JSON.stringify({ activeKeyId: "v2", keys: { v1: k1, v2: k2 } }) };
+    const v1Cap = await signDownloadCapability(
+      { v: 1, generationId: "gen-rot", fileKind: "subtitle", credentialId: "cred-1", expiresAt: 9999999999 },
+      v1Only,
+    );
+    expect(await verifyDownloadCapability(
+      v1Cap,
+      { generationId: "gen-rot", fileKind: "subtitle", credentialId: "cred-1" },
+      rotated,
+      1,
+    )).toMatchObject({ valid: true, capability: { keyId: "v1" } });
+    const v2Cap = await signDownloadCapability(
+      { v: 1, generationId: "gen-rot", fileKind: "subtitle", credentialId: "cred-1", expiresAt: 9999999999 },
+      rotated,
+    );
+    expect(await verifyDownloadCapability(
+      v2Cap,
+      { generationId: "gen-rot", fileKind: "subtitle", credentialId: "cred-1" },
+      rotated,
+      1,
+    )).toMatchObject({ valid: true, capability: { keyId: "v2" } });
+
+    env.MCP_DOWNLOAD_SIGNING_KEYS = plainSecret;
+    const setup = await web("/auth/local/setup", { username: "owner", password: PASSWORD, token: env.LOCAL_AUTH_SETUP_TOKEN });
+    const ownerCookie = setup.headers.get("Set-Cookie")!.split(";")[0];
+    const keyResp = await web("/account/mcp-keys", { name: "CLI" }, ownerCookie);
+    expect(keyResp.status).toBe(201);
+    const { token: apiKey } = await keyResp.json() as { token: string };
+    const downloadCall = await mcpCall({
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "generate_speech", arguments: { input: "Hello plain key", delivery: "download" } },
+    }, { Authorization: `Bearer ${apiKey}` });
+    expect(downloadCall.status).toBe(200);
+    const downloadJson = await downloadCall.json() as { result: { structuredContent: { audio: { url: string } } } };
+    const audioFile = await worker.fetch(new Request(downloadJson.result.structuredContent.audio.url), env);
+    expect(audioFile.status).toBe(200);
+    expect(new Uint8Array(await audioFile.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3, 4]));
   });
 });

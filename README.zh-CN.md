@@ -24,9 +24,11 @@
 ## 一键部署到 Cloudflare
 
 1. 登录 Cloudflare，在 **Workers 和 Pages** 开通自己的 `workers.dev` 子域名，并在控制台激活 **R2**。Cloudflare 免费额度可覆盖轻量个人使用，R2 超额部分按平台费率计费（[开通 R2](https://developers.cloudflare.com/r2/get-started/) · [R2 定价](https://developers.cloudflare.com/r2/pricing/)）。
-2. 在本地准备 **Node.js 22.23.4+**，克隆或下载 [`hongweihao/ttsmint-cloudflare`](https://github.com/hongweihao/ttsmint-cloudflare)，在仓库根目录运行 `node scripts/generate-secrets.mjs`，将输出的三个值保存到密码管理器。填写部署向导时，复制每行第一个 `=` 后的完整值（`MCP_DOWNLOAD_SIGNING_KEYS` 需包含完整 JSON 大括号与双引号）。
+2. 准备 **3 个独立的随机密钥**（无需克隆仓库、无需安装 Node.js、无需命令行）：
+   - **推荐方式（零命令行）：** 直接使用密码管理器生成 **3 个互不相同的随机密钥**（每个**至少 32 位**、**不含空格**；填写纯字符串作为 `MCP_DOWNLOAD_SIGNING_KEYS` 时请不要以 `{` 开头）。同时，`MCP_DOWNLOAD_SIGNING_KEYS` 也完全兼容 JSON 密钥环格式（`{"activeKeyId":"v1","keys":{"v1":"<43位base64url>"}}`），方便高级用户后续轮换密钥。
+   - **可选终端一行命令（免 clone、免 Node）：** 喜欢命令行的用户可执行三次 `openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n'` 生成三个独立的 43 位随机密钥。
 3. 点击上方的**一键部署到 Cloudflare** 按钮，连接 GitHub 或 GitLab，选择你的 Cloudflare 账户和 Worker 名称。向导会自动创建 D1 数据库与私有 R2 桶。保持默认构建命令（`npm run build`）和部署命令（`npm run deploy`），部署命令会在发布前自动执行 D1 迁移（[Cloudflare 部署按钮文档](https://developers.cloudflare.com/workers/platform/deploy-buttons/)）。
-4. 将 `PUBLIC_ORIGIN` 设为最终 Worker 的 HTTPS 地址（如 `https://<Worker名>.<你的子域名>.workers.dev`，末尾不要加斜杠），并将第 2 步生成的三个值分别填入同名 **Secret** 字段（`LOCAL_AUTH_PEPPER`、`LOCAL_AUTH_SETUP_TOKEN`、`MCP_DOWNLOAD_SIGNING_KEYS`）。如果向导跳过了环境变量设置，可在生成仓库的 `wrangler.toml` 中修改 `PUBLIC_ORIGIN`，并在 Worker「设置 → 变量和机密」添加三个 Secret 后重新部署。R2 桶保持私有即可。
+4. 将 `PUBLIC_ORIGIN` 设为最终 Worker 的 HTTPS 地址（如 `https://<Worker名>.<你的子域名>.workers.dev`，末尾不要加斜杠），并将第 2 步准备的三个密钥分别填入同名 **Secret** 字段（`LOCAL_AUTH_PEPPER`、`LOCAL_AUTH_SETUP_TOKEN`、`MCP_DOWNLOAD_SIGNING_KEYS`）。如果向导跳过了环境变量设置，可在生成仓库的 `wrangler.toml` 中修改 `PUBLIC_ORIGIN`，并在 Worker「设置 → 变量和机密」添加三个 Secret 后重新部署。R2 桶保持私有即可。
 5. 打开部署地址的 `/account/local/`。首次访问会显示 **Create administrator account**，填写用户名、至少 12 位密码以及初始化码（即 `LOCAL_AUTH_SETUP_TOKEN` 的值）。管理员创建成功后可删除 `LOCAL_AUTH_SETUP_TOKEN`。后续管理员可在 **Manage account** 中生成邀请码和重置码。
 
 后续同步上游代码更新时，Workers Builds 会自动重新构建，`npm run deploy` 仅执行尚未应用的新迁移。若绑定自定义域名，请同步更新 `PUBLIC_ORIGIN` 并用新域名重新授权 OAuth 客户端。
@@ -197,7 +199,7 @@ with client.audio.speech.with_streaming_response.create(
 | 构建成功，登录提示来源不受信任 | 确认 `PUBLIC_ORIGIN` 与浏览器访问地址的 origin（协议、域名、端口，无末尾斜杠）完全一致，并重新部署 Worker。 |
 | 初始化管理员入口不可用 | 确认 D1 迁移已成功执行，且 `LOCAL_AUTH_PEPPER` 与 `LOCAL_AUTH_SETUP_TOKEN` 已配置。若已存在管理员，请使用登录或密码重置码。 |
 | 已有账号后更换 Secret 导致无法登录 | 密码校验依赖原 `LOCAL_AUTH_PEPPER`，升级或重新部署时务必沿用原值。 |
-| MCP 下载链接失效或报错 | 确认已绑定私有 R2 桶 `MCP_OUTPUTS`，且 `MCP_DOWNLOAD_SIGNING_KEYS` 为 `scripts/generate-secrets.mjs` 输出的完整 JSON。 |
+| MCP 下载链接失效或报错 | 确认已绑定私有 R2 桶 `MCP_OUTPUTS`，且 `MCP_DOWNLOAD_SIGNING_KEYS` 为至少 32 位不含空白的随机字符串或合法的 JSON 密钥环（例如 `scripts/generate-secrets.mjs` 的输出）。 |
 | ChatGPT 找不到工具或 OAuth 回调失败 | 确认使用公网可访问的 HTTPS `/mcp` 地址、实例登记的回调 URL 与 ChatGPT 界面完全一致，且工作区允许自定义 MCP 服务器。 |
 
 ## 上游协议、免责声明与开源许可

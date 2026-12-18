@@ -1,4 +1,4 @@
-import { base64UrlToBytes, bytesToBase64Url, randomToken, timingSafeEqual } from "./crypto";
+import { base64UrlToBytes, bytesToBase64Url, randomToken, timingSafeEqual, validBase64UrlToken } from "./crypto";
 
 const ITERATIONS = 600_000;
 const encoder = new TextEncoder();
@@ -15,8 +15,12 @@ export function validPassword(value: unknown): value is string {
     && [...value].length >= 12 && encoder.encode(value).byteLength <= 512;
 }
 
+function pepperBytes(pepper: string): Uint8Array {
+  return validBase64UrlToken(pepper) ? base64UrlToBytes(pepper) : encoder.encode(pepper);
+}
+
 async function derive(password: string, salt: string, pepper: string): Promise<string> {
-  const secret = await crypto.subtle.importKey("raw", base64UrlToBytes(pepper).slice().buffer,
+  const secret = await crypto.subtle.importKey("raw", pepperBytes(pepper).slice().buffer,
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const input = await crypto.subtle.sign("HMAC", secret, encoder.encode(`local-password\0${password}`));
   const key = await crypto.subtle.importKey("raw", input, "PBKDF2", false, ["deriveBits"]);

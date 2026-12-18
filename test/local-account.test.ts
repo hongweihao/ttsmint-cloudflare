@@ -150,4 +150,32 @@ describe("local account lifecycle", () => {
     expect(limited).toBeDefined();
     expect(limited!.headers.get("Retry-After")).toBe("900");
   });
+
+  it("accepts password-manager plain strings for LOCAL_AUTH_PEPPER and LOCAL_AUTH_SETUP_TOKEN and rejects weak secrets", async () => {
+    const plainPepper = "Kx9#mP2$vL8@qR5!wZ3&nB7*tY4^jF6%ExtraCharsFor50Plus";
+    const plainSetup = "Pq7!mN4@zX9#kL2$vR8&wB5*tY3^cF6%SetupTokenLongerThan43";
+    const hashed = await hashLocalPassword(PASSWORD, plainPepper);
+    expect(await verifyLocalPassword(PASSWORD, hashed, plainPepper)).toBe(true);
+
+    env.LOCAL_AUTH_PEPPER = plainPepper;
+    env.LOCAL_AUTH_SETUP_TOKEN = plainSetup;
+    const ownerCookie = await setupAdmin();
+    expect(await (await webRequest("/auth/local/status", undefined, ownerCookie)).json()).toEqual({
+      initialized: true,
+      account: { username: "owner", role: "admin" },
+    });
+    expect((await webRequest("/auth/local/login", { username: "owner", password: PASSWORD }, undefined, "203.0.113.12")).status).toBe(200);
+
+    env.LOCAL_AUTH_PEPPER = "short";
+    expect((await webRequest("/auth/local/status")).status).toBe(503);
+    env.LOCAL_AUTH_PEPPER = `${"a".repeat(20)} ${"b".repeat(20)}`;
+    expect((await webRequest("/auth/local/status")).status).toBe(503);
+
+    const freshFixture = createTestDatabase();
+    env.AUTH_DB = freshFixture.db;
+    env.LOCAL_AUTH_PEPPER = plainPepper;
+    env.LOCAL_AUTH_SETUP_TOKEN = "short";
+    expect((await webRequest("/auth/local/setup", { username: "owner", password: PASSWORD, token: "short" })).status).toBe(400);
+    freshFixture.sqlite.close();
+  });
 });

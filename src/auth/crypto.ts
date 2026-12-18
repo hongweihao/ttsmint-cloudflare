@@ -53,6 +53,12 @@ export function validBase64UrlToken(value: string, byteLength = 32): boolean {
   return BASE64URL_RE.test(value) && value.length === Math.ceil((byteLength * 8) / 6) && value.length % 4 !== 1;
 }
 
+/** Accepts password-manager or random strings of at least 32 characters with no whitespace or control characters. */
+export function validSecretString(value: string, minLength = 32, maxLength = 4096): boolean {
+  if (typeof value !== "string" || value.length > maxLength || [...value].length < minLength) return false;
+  return !/[\s\u0000-\u001f\u007f-\u009f]/u.test(value);
+}
+
 export function utf8Bytes(value: string): Uint8Array {
   return new TextEncoder().encode(value);
 }

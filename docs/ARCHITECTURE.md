@@ -69,13 +69,13 @@ Applied in order via `wrangler d1 migrations apply AUTH_DB`:
 ## R2 Private Storage & 24-Hour Cleanup
 
 - When MCP clients call `generate_speech` with `delivery="download"`, audio and optional subtitles are written to the private `MCP_OUTPUTS` R2 bucket under `mcp-generations/<generation_id>/`.
-- Download links point to `/mcp/files/<generation_id>/<audio|subtitle>?cap=<hmac_token>`, signed with `MCP_DOWNLOAD_SIGNING_KEYS`. The Worker verifies the HMAC signature, expiration timestamp, and active credential status in D1 before streaming bytes (supporting HTTP `Range` / `206`).
+- Download links point to `/mcp/files/<generation_id>/<audio|subtitle>?cap=<hmac_token>`, signed with `MCP_DOWNLOAD_SIGNING_KEYS` (supports either a single plain secret string of at least 32 non-whitespace characters, or a JSON key-ring `{"activeKeyId":"...","keys":{...}}` for key rotation). The Worker verifies the HMAC signature, expiration timestamp, and active credential status in D1 before streaming bytes (supporting HTTP `Range` / `206`).
 - Two cron triggers defined in `wrangler.toml` keep state clean:
   - `* * * * *`: `reconcileMcpGenerations` (recovers stalled leases, marks expired files, deletes R2 objects before removing D1 rows) and `cleanupOAuth`.
   - `0 3 * * *`: Cleans up expired sessions, local invite/reset/attempt records, and aged quota rows.
 
 ## Security Model & Upstream Maintenance
 
-- **Secrets & Passwords**: Passwords are stretched with HMAC-SHA256 (`LOCAL_AUTH_PEPPER`) followed by 600,000-iteration PBKDF2-SHA256 with per-user random salts and constant-time verification.
+- **Secrets & Passwords**: `LOCAL_AUTH_PEPPER`, `LOCAL_AUTH_SETUP_TOKEN`, and plain `MCP_DOWNLOAD_SIGNING_KEYS` accept any random secret string of at least 32 characters without whitespace (as well as 32-byte base64url strings from `scripts/generate-secrets.mjs`; `MCP_DOWNLOAD_SIGNING_KEYS` also accepts a JSON key-ring). Passwords are stretched with HMAC-SHA256 (`LOCAL_AUTH_PEPPER`) followed by 600,000-iteration PBKDF2-SHA256 with per-user random salts and constant-time verification.
 - **No Raw IP or Input Storage**: Rate limiting uses daily/windowed HMAC digests (`CF-Connecting-IP`); request inputs and generated audio are never logged or stored in D1.
 - **Upstream Protocol**: `src/constants.ts`, `src/drm.ts`, and `src/communicate.ts` implement the Microsoft Edge online TTS WebSocket protocol derived from `rany2/edge-tts`. If upstream synthesis fails after an Edge protocol update, check `TRUSTED_CLIENT_TOKEN`, `SEC_MS_GEC_VERSION`, and `Sec-MS-GEC` token generation first.

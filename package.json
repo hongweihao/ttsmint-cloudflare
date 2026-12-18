@@ -32,13 +32,13 @@
         "description": "Your Worker HTTPS origin (e.g. https://<worker-name>.<subdomain>.workers.dev), without a trailing slash."
       },
       "LOCAL_AUTH_PEPPER": {
-        "description": "Generated via scripts/generate-secrets.mjs. Keep this secret permanently for password verification."
+        "description": "Random secret string (at least 32 characters, no whitespace). Keep this secret permanently for password verification."
       },
       "LOCAL_AUTH_SETUP_TOKEN": {
-        "description": "One-time setup token for creating the initial administrator account, generated via scripts/generate-secrets.mjs."
+        "description": "One-time random secret string (at least 32 characters, no whitespace) for creating the initial administrator account."
       },
       "MCP_DOWNLOAD_SIGNING_KEYS": {
-        "description": "Full JSON string from scripts/generate-secrets.mjs used to sign private 24h audio download links."
+        "description": "Random secret string (at least 32 characters, no whitespace; or JSON key-ring for rotation) used to sign private 24h audio download links."
       }
     }
   }

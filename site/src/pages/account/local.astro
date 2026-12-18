@@ -11,7 +11,7 @@ import CommunityLayout from '../../layouts/CommunityLayout.astro';
     <p class="auth-status" role="status" id="local-status">Loading…</p>
     <div id="local-sign-in" hidden>
       <form id="local-credentials" class="email-auth-form" method="post">
-        <label id="token-label" hidden><span id="local-token-label">Invitation code</span> <input name="token" type="password" maxlength="43" autocomplete="off" disabled /></label>
+        <label id="token-label" hidden><span id="local-token-label">Invitation code</span> <input name="token" type="password" maxlength="512" autocomplete="off" disabled /></label>
         <label>Username
           <input name="username" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" />
         </label>

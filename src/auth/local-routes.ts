@@ -1,7 +1,7 @@
 import type { Env } from "../env";
 import { networkHash } from "./network";
 import { clearSessionCookie, sessionCookie } from "./cookies";
-import { sha256Hex, timingSafeEqual, validBase64UrlToken } from "./crypto";
+import { sha256Hex, timingSafeEqual, validBase64UrlToken, validSecretString } from "./crypto";
 import { appendCookie, jsonError, jsonResponse, requireWebRequest } from "./http";
 import { LOCAL_AUTH_WINDOW, LocalAccountRepository } from "./local-repository";
 import { hashLocalPassword, normalizeUsername, validPassword, verifyLocalPassword } from "./local-password";
@@ -58,8 +58,8 @@ export async function handleLocalAuthRequest(request: Request, env: Env): Promis
   if (request.method !== method) return jsonError("METHOD_NOT_ALLOWED", "This request method is not allowed.", 405, { Allow: method });
   const webError = requireWebRequest(request, env, method === "POST");
   if (webError) return webError;
-  const pepper = env.LOCAL_AUTH_PEPPER;
-  if (!env.AUTH_DB || !pepper || !validBase64UrlToken(pepper) || env.PUBLIC_ORIGIN !== url.origin) {
+  const pepper = env.LOCAL_AUTH_PEPPER?.trim() ?? "";
+  if (!env.AUTH_DB || !validSecretString(pepper) || env.PUBLIC_ORIGIN !== url.origin) {
     return jsonError("AUTH_UNAVAILABLE", "Account service is temporarily unavailable.", 503);
   }
 
@@ -114,10 +114,17 @@ export async function handleLocalAuthRequest(request: Request, env: Env): Promis
       return await signIn(repository, account.user_id, username, account.password_hash, now);
     }
 
-    const token = typeof body.token === "string" ? body.token : "";
-    if (!validBase64UrlToken(token)) return invalidToken();
-    if (action === "setup" && (!env.LOCAL_AUTH_SETUP_TOKEN || !validBase64UrlToken(env.LOCAL_AUTH_SETUP_TOKEN)
-      || !timingSafeEqual(token, env.LOCAL_AUTH_SETUP_TOKEN))) return invalidToken();
+    const rawToken = typeof body.token === "string" ? body.token : "";
+    let token = rawToken;
+    if (action === "setup") {
+      const setupToken = env.LOCAL_AUTH_SETUP_TOKEN?.trim() ?? "";
+      token = rawToken.trim();
+      if (!validSecretString(setupToken) || !validSecretString(token) || !timingSafeEqual(token, setupToken)) {
+        return invalidToken();
+      }
+    } else if (!validBase64UrlToken(token)) {
+      return invalidToken();
+    }
     const passwordHash = await hashLocalPassword(body.password, pepper);
     const committedAt = Math.floor(Date.now() / 1000);
     if (action === "reset") {

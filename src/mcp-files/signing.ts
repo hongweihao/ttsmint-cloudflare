@@ -1,4 +1,5 @@
 import type { Env } from "../env";
+import { validSecretString } from "../auth/crypto";
 
 export type DownloadFileKind = "audio" | "subtitle";
 
@@ -11,9 +12,9 @@ export interface DownloadCapability {
   keyId: string;
 }
 
-interface SigningConfig {
+export interface SigningConfig {
   activeKeyId: string;
-  keys: Record<string, string>;
+  keys: Record<string, Uint8Array>;
 }
 
 export interface VerifiedDownloadCapability {
@@ -37,24 +38,32 @@ function base64UrlDecode(value: string): Uint8Array {
   return bytes;
 }
 
-function parseConfig(source: string | undefined): SigningConfig {
+export function parseSigningConfig(source: string | undefined): SigningConfig {
   if (!source) throw new Error("DOWNLOAD_SIGNING_KEYS_MISSING");
+  const trimmed = source.trim();
+  if (!trimmed) throw new Error("DOWNLOAD_SIGNING_KEYS_MISSING");
+  if (!trimmed.startsWith("{")) {
+    if (!validSecretString(trimmed)) throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID");
+    const keys = Object.create(null) as Record<string, Uint8Array>;
+    keys.default = new TextEncoder().encode(trimmed);
+    return { activeKeyId: "default", keys };
+  }
   let value: unknown;
-  try { value = JSON.parse(source); } catch { throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID"); }
+  try { value = JSON.parse(trimmed); } catch { throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID"); }
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID");
   const raw = value as Record<string, unknown>;
   const activeKeyId = raw.activeKeyId;
   const keysRaw = raw.keys;
   if (typeof activeKeyId !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(activeKeyId)
     || !keysRaw || typeof keysRaw !== "object" || Array.isArray(keysRaw)) throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID");
-  const keys: Record<string, string> = {};
+  const keys = Object.create(null) as Record<string, Uint8Array>;
   for (const [id, secret] of Object.entries(keysRaw as Record<string, unknown>)) {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || typeof secret !== "string" || !isStrongBase64UrlSecret(secret)) {
       throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID");
     }
-    keys[id] = secret;
+    keys[id] = base64UrlDecode(secret);
   }
-  if (!keys[activeKeyId]) throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID");
+  if (!Object.prototype.hasOwnProperty.call(keys, activeKeyId)) throw new Error("DOWNLOAD_SIGNING_KEYS_INVALID");
   return { activeKeyId, keys };
 }
 
@@ -62,26 +71,19 @@ function configSource(envOrSource: Pick<Env, "MCP_DOWNLOAD_SIGNING_KEYS"> | stri
   return typeof envOrSource === "string" ? envOrSource : envOrSource.MCP_DOWNLOAD_SIGNING_KEYS;
 }
 
-/** 密钥值明确采用 base64url，生产值至少 32 字节随机数据。 */
-function secretBytes(secret: string): Uint8Array {
-  return base64UrlDecode(secret);
-}
-
 function isStrongBase64UrlSecret(secret: string): boolean {
   if (secret.length < 43 || secret.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(secret)) return false;
   try { return base64UrlDecode(secret).length >= 32; } catch { return false; }
 }
 
-async function signHmac(secret: string, data: string): Promise<Uint8Array> {
-  const raw = secretBytes(secret);
-  const key = await crypto.subtle.importKey("raw", raw.buffer as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+async function signHmac(raw: Uint8Array, data: string): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey("raw", raw.slice().buffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const encoded = new TextEncoder().encode(data);
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoded.buffer as ArrayBuffer));
 }
 
-async function verifyHmac(secret: string, data: string, signature: Uint8Array): Promise<boolean> {
-  const raw = secretBytes(secret);
-  const key = await crypto.subtle.importKey("raw", raw.buffer as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+async function verifyHmac(raw: Uint8Array, data: string, signature: Uint8Array): Promise<boolean> {
+  const key = await crypto.subtle.importKey("raw", raw.slice().buffer, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
   return crypto.subtle.verify("HMAC", key, signature.buffer as ArrayBuffer, new TextEncoder().encode(data).buffer as ArrayBuffer);
 }
 
@@ -112,9 +114,9 @@ export async function signDownloadCapability(
   envOrSource: Pick<Env, "MCP_DOWNLOAD_SIGNING_KEYS"> | string,
 ): Promise<string> {
   validateCapability(input);
-  const config = parseConfig(configSource(envOrSource));
+  const config = parseSigningConfig(configSource(envOrSource));
   const capability = { ...input, keyId: input.keyId || config.activeKeyId } as DownloadCapability;
-  if (!config.keys[capability.keyId]) throw new Error("DOWNLOAD_SIGNING_KEY_UNKNOWN");
+  if (!Object.prototype.hasOwnProperty.call(config.keys, capability.keyId)) throw new Error("DOWNLOAD_SIGNING_KEY_UNKNOWN");
   const payload = payloadFor(capability);
   const signature = await signHmac(config.keys[capability.keyId], payload);
   return `${payload}.${base64UrlEncode(signature)}`;
@@ -145,8 +147,8 @@ export async function verifyDownloadCapability(
   const { capability, payload, signature } = parsed;
   if (capability.generationId !== expected.generationId || capability.fileKind !== expected.fileKind
     || (expected.credentialId !== undefined && capability.credentialId !== expected.credentialId)) return null;
-  const config = parseConfig(configSource(envOrSource));
-  const secret = config.keys[capability.keyId];
+  const config = parseSigningConfig(configSource(envOrSource));
+  const secret = Object.prototype.hasOwnProperty.call(config.keys, capability.keyId) ? config.keys[capability.keyId] : undefined;
   if (!secret || !await verifyHmac(secret, payload, signature)) return null;
   return { capability, valid: capability.expiresAt > now, expired: capability.expiresAt <= now };
 }
@@ -158,5 +160,5 @@ export function downloadUrl(env: Pick<Env, "PUBLIC_ORIGIN">, generationId: strin
 }
 
 export function signingConfigIsUsable(env: Pick<Env, "MCP_DOWNLOAD_SIGNING_KEYS">): boolean {
-  try { parseConfig(env.MCP_DOWNLOAD_SIGNING_KEYS); return true; } catch { return false; }
+  try { parseSigningConfig(env.MCP_DOWNLOAD_SIGNING_KEYS); return true; } catch { return false; }
 }

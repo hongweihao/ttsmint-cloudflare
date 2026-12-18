@@ -1,4 +1,5 @@
-# Generate independent secrets with: node scripts/generate-secrets.mjs
+# Generate all three via `node scripts/generate-secrets.mjs`, or supply independent random strings (>= 32 chars, no whitespace).
+# `MCP_DOWNLOAD_SIGNING_KEYS` accepts either a single plain secret string (not starting with `{`) or a JSON key-ring: {"activeKeyId":"v1","keys":{"v1":"..."}}.
 LOCAL_AUTH_PEPPER=
 LOCAL_AUTH_SETUP_TOKEN=
 MCP_DOWNLOAD_SIGNING_KEYS=
