@@ -1,0 +1,45 @@
+{
+  "name": "ttsmint-self-hosted",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "check:site": "astro check",
+    "deploy": "npm run db:migrate && wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply AUTH_DB --remote",
+    "db:migrate:local": "wrangler d1 migrations apply AUTH_DB --local",
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "5.20260818.1",
+    "@types/node": "^22.15.0",
+    "astro": "7.5.0",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "4.172.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "PUBLIC_ORIGIN": {
+        "description": "Your Worker HTTPS origin (e.g. https://<worker-name>.<subdomain>.workers.dev), without a trailing slash."
+      },
+      "LOCAL_AUTH_PEPPER": {
+        "description": "Generated via scripts/generate-secrets.mjs. Keep this secret permanently for password verification."
+      },
+      "LOCAL_AUTH_SETUP_TOKEN": {
+        "description": "One-time setup token for creating the initial administrator account, generated via scripts/generate-secrets.mjs."
+      },
+      "MCP_DOWNLOAD_SIGNING_KEYS": {
+        "description": "Full JSON string from scripts/generate-secrets.mjs used to sign private 24h audio download links."
+      }
+    }
+  }
+}

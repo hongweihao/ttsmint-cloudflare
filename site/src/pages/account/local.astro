@@ -1,0 +1,90 @@
+---
+import CommunityLayout from '../../layouts/CommunityLayout.astro';
+---
+
+<CommunityLayout title="Account" showAccountControl={false}>
+  <section class="local-account card" aria-labelledby="local-title">
+    <header class="local-heading">
+      <h1 class="section-title" id="local-title" tabindex="-1">Sign in to TTSMint</h1>
+      <p class="local-description" id="local-description">Sign in to generate speech and subtitles.</p>
+    </header>
+    <p class="auth-status" role="status" id="local-status">Loading…</p>
+    <div id="local-sign-in" hidden>
+      <form id="local-credentials" class="email-auth-form" method="post">
+        <label id="token-label" hidden><span id="local-token-label">Invitation code</span> <input name="token" type="password" maxlength="43" autocomplete="off" disabled /></label>
+        <label>Username
+          <input name="username" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" />
+        </label>
+        <p class="local-field-hint" id="local-username-hint" hidden>Use 3–32 characters. Start with a letter (A–Z) or number. Periods, underscores, and hyphens are allowed after that.</p>
+        <label><span id="local-password-label">Password</span>
+          <input name="password" type="password" required minlength="12" maxlength="512" autocomplete="current-password" />
+        </label>
+        <p class="local-field-hint" id="local-password-hint" hidden>Use at least 12 characters.</p>
+        <button type="submit" class="primary-button email-auth-submit" id="local-submit">Sign in</button>
+      </form>
+      <div class="local-actions" id="local-alternatives" hidden>
+        <button type="button" class="text-button" data-account-mode="register">Have an invitation code? Sign up</button>
+        <button type="button" class="text-button" data-account-mode="reset">Forgot your password?</button>
+      </div>
+      <div class="local-actions" id="local-back" hidden>
+        <button type="button" class="text-button" data-account-mode="login">Back to sign in</button>
+      </div>
+    </div>
+    <section id="local-manage" hidden aria-label="Manage account">
+      <div class="local-account-summary">
+        <p>Signed in as <strong id="local-username"></strong></p>
+        <div class="local-links">
+          <a href="/account/settings/#api">API keys and ChatGPT connections</a>
+          <a id="local-return" hidden>Continue where you left off</a>
+        </div>
+      </div>
+      <form id="local-change" class="email-auth-form" method="post">
+        <h2>Change password</h2>
+        <label>Current password <input name="current_password" type="password" required minlength="12" maxlength="512" autocomplete="current-password" /></label>
+        <label>New password <input name="password" type="password" required minlength="12" maxlength="512" autocomplete="new-password" /></label>
+        <button type="submit" class="primary-button">Change password and sign in again</button>
+      </form>
+      <section id="local-admin" hidden aria-label="Manage users">
+        <h2>Manage users</h2>
+        <button type="button" class="secondary-button" id="local-invite">Create invitation code</button>
+        <form id="local-reset" class="email-auth-form" method="post">
+          <label>Username for password reset <input name="username" required minlength="3" maxlength="32" autocomplete="off" /></label>
+          <button type="submit" class="secondary-button">Create reset code</button>
+        </form>
+        <div class="email-auth-form" id="local-issued" hidden>
+          <p id="local-expires"></p>
+          <label><span id="local-issued-label">Invitation code</span> <input id="local-token" type="text" readonly autocomplete="off" /></label>
+        </div>
+      </section>
+      <button type="button" class="secondary-button" id="local-logout">Sign out</button>
+    </section>
+  </section>
+  <script is:inline type="module" src="/client/local-account.js"></script>
+</CommunityLayout>
+
+<style>
+  .local-account {
+    max-width: 480px;
+    margin: clamp(10px, 5vh, 54px) auto 0;
+    padding: clamp(20px, 5vw, 36px);
+    box-shadow: var(--shadow);
+  }
+  .local-heading { margin-bottom: 24px; }
+  .local-heading h1 { margin: 0; font-size: clamp(27px, 4vw, 34px); }
+  .local-description { margin: 8px 0 0; color: var(--text-soft); font-size: 14px; }
+  #local-status { margin: 0 0 16px; text-align: left; }
+  .email-auth-form { gap: 14px; }
+  .email-auth-form label { display: grid; gap: 6px; }
+  .local-field-hint { margin: -8px 0 0; font-size: 13px; color: var(--text-soft); }
+  .local-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin-top: 16px; }
+  .local-actions .text-button { min-height: 44px; padding-inline: 6px; }
+  #local-manage, #local-admin { display: grid; gap: 16px; }
+  #local-manage h2 { margin: 0; font-size: 17px; }
+  #local-admin { padding-top: 16px; border-top: 1px solid var(--line); }
+  #local-invite, #local-logout { justify-self: start; }
+  .local-account-summary { padding: 14px; border-radius: var(--radius-sm); background: var(--surface-soft); }
+  .local-account-summary p, #local-expires { margin: 0; font-size: 14px; color: var(--text-soft); overflow-wrap: anywhere; }
+  .local-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+  .local-links a { color: var(--primary-deep); font-size: 13px; font-weight: 700; }
+  .local-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>

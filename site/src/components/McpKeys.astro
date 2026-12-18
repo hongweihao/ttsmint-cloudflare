@@ -1,0 +1,112 @@
+---
+import { MCP_DEFAULT_LOCALE, mcpCopyFor, normalizeMcpLocale } from '../../public/client/mcp-i18n.js';
+
+const { locale = MCP_DEFAULT_LOCALE } = Astro.props;
+const resolvedLocale = normalizeMcpLocale(locale);
+const copy = mcpCopyFor(resolvedLocale);
+---
+<section class="mcp-card" aria-labelledby="mcp-keys-title">
+  <header class="mcp-heading">
+    <span class="mcp-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14" /></svg></span>
+    <div><h2 id="mcp-keys-title">{copy.keysTitle}</h2><p>{copy.keysLead}</p></div>
+  </header>
+
+  <p class="mcp-status" data-mcp-status role="status" aria-live="polite">{copy.loading}</p>
+  <button class="text-button mcp-retry" type="button" data-mcp-retry hidden>{copy.retry}</button>
+
+  <div class="mcp-copy-fallback" data-mcp-copy-fallback-wrap hidden>
+    <label for="mcp-copy-fallback">{copy.copyFallbackLabel}</label>
+    <textarea id="mcp-copy-fallback" data-mcp-copy-fallback readonly rows="7" spellcheck="false"></textarea>
+  </div>
+
+  <form class="mcp-create" data-mcp-create hidden>
+    <label for="mcp-name">{copy.nameLabel}</label>
+    <div class="mcp-form-row">
+      <input id="mcp-name" name="name" maxlength="64" required placeholder={copy.namePlaceholder} autocomplete="off" />
+      <button class="primary-button" type="submit" data-mcp-create-submit>{copy.create}</button>
+    </div>
+    <small>{copy.limitHint}</small>
+  </form>
+
+  <div class="mcp-secret" data-mcp-secret hidden>
+    <label for="mcp-token">{copy.secretLabel}</label>
+    <input id="mcp-token" data-mcp-token readonly autocomplete="off" spellcheck="false" aria-describedby="mcp-secret-note" />
+    <div class="mcp-secret-actions">
+      <button class="secondary-button" type="button" data-mcp-copy aria-label={copy.copyKey}>{copy.copyKey}</button>
+      <button class="secondary-button" type="button" data-reader-copy-once>{copy.readerCopyOnce}</button>
+      <button class="secondary-button" type="button" data-mcp-hide>{copy.hideSecret}</button>
+    </div>
+    <small id="mcp-secret-note">{copy.limitHint}</small>
+  </div>
+
+  <ul class="mcp-key-list" data-mcp-list aria-label={copy.keyListLabel}></ul>
+
+</section>
+<script type="module" src="/client/mcp-keys.js"></script>
+<style is:global>
+  .mcp-card { display: grid; gap: 20px; min-width: 0; margin-top: 22px; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .mcp-card h2, .mcp-card h3, .mcp-card p { margin: 0; }
+  .mcp-heading { display: flex; align-items: center; gap: 16px; }
+  .mcp-card-icon { width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 14px; color: var(--primary); background: var(--primary-soft); }
+  .mcp-card-icon svg { width: 25px; height: 25px; }
+  .mcp-heading h2 { font-size: 18px; line-height: 1.4; }
+  .mcp-heading p { margin-top: 6px; }
+  .mcp-card p, .mcp-card small, .mcp-card li { color: var(--text-soft); font-size: 13px; line-height: 1.7; }
+  .mcp-card small { display: block; color: var(--muted); font-size: 12px; }
+  .mcp-status { color: var(--muted) !important; font-size: 12px !important; }
+  .mcp-status.error { color: var(--danger) !important; }
+  .mcp-card [hidden] { display: none; }
+  .mcp-card form, .mcp-secret, .mcp-config, .mcp-copy-fallback, .mcp-reader { display: grid; gap: 10px; }
+  .mcp-card label, .mcp-card h3 { font-size: 13px; font-weight: 650; }
+  .mcp-card h3 { font-size: 15px; line-height: 1.45; }
+  .mcp-form-row { display: flex; align-items: stretch; gap: 12px; }
+  .mcp-form-row .primary-button { flex: 0 0 auto; white-space: nowrap; }
+  .mcp-card input, .mcp-card textarea, .mcp-card select { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text); background: var(--surface-soft); font: inherit; font-size: 14px; }
+  .mcp-card textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; }
+  .mcp-card input::placeholder { color: var(--muted); }
+  .mcp-card input:focus-visible, .mcp-card textarea:focus-visible, .mcp-card select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .mcp-card button, .mcp-card .primary-button { min-height: 44px; font-size: 13px; }
+  .mcp-card .mcp-retry { justify-self: start; min-height: 34px; }
+  .mcp-secret { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+  .mcp-secret-actions, .mcp-config-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mcp-endpoint, .mcp-config { min-width: 0; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--primary) 23%, var(--line)); border-radius: 13px; background: color-mix(in srgb, var(--primary-soft) 52%, var(--surface)); }
+  .mcp-endpoint { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .mcp-endpoint-copy { display: grid; gap: 5px; min-width: 0; }
+  .mcp-label { color: var(--muted); font-size: 11px; font-weight: 750; }
+  .mcp-endpoint code { overflow-wrap: anywhere; color: var(--primary-deep); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  .mcp-config p { margin-top: 4px; }
+  .mcp-reader { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft); }
+  .mcp-reader-fields { display: grid; gap: 10px; }
+  .mcp-reader-field { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
+  .mcp-reader-field .mcp-label { grid-column: 1 / -1; }
+  .mcp-reader-field code { min-width: 0; overflow-wrap: anywhere; }
+  .mcp-reader-field button { min-height: 40px; }
+  .mcp-config-actions button { min-height: 40px; }
+  .mcp-copy-fallback { padding: 15px; border: 1px solid color-mix(in srgb, var(--warning) 42%, var(--line)); border-radius: 12px; background: var(--warning-soft); }
+  .mcp-key-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .mcp-key-list:empty { display: none; }
+  .mcp-key-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+  .mcp-key-list p { margin: 0; overflow-wrap: anywhere; color: var(--text-soft); font-size: 12px; line-height: 1.7; }
+  .mcp-key-list button { flex-shrink: 0; min-height: 40px; font-size: 12px; }
+  .mcp-key-list .mcp-key-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .mcp-card details { padding-top: 18px; border-top: 1px solid var(--line); }
+  .mcp-card ol { padding-left: 22px; display: grid; gap: 8px; }
+  .mcp-card details p + p { margin-top: 9px; }
+  .mcp-card code { overflow-wrap: anywhere; color: var(--primary-deep); font-size: 12px; }
+  .mcp-card summary { cursor: pointer; color: var(--text); font-size: 13px; font-weight: 650; }
+  @media (max-width: 600px) {
+    .mcp-card { gap: 18px; padding: 20px; }
+    .mcp-heading { align-items: flex-start; gap: 12px; }
+    .mcp-card-icon { width: 40px; height: 40px; }
+    .mcp-heading h2 { font-size: 16px; }
+    .mcp-form-row, .mcp-secret-actions, .mcp-config-actions { flex-direction: column; }
+    .mcp-form-row .primary-button { width: 100%; }
+    .mcp-endpoint { align-items: stretch; flex-direction: column; }
+    .mcp-endpoint button, .mcp-config-actions button { width: 100%; }
+    .mcp-reader-field { grid-template-columns: minmax(0, 1fr); }
+    .mcp-reader-field button { width: 100%; }
+    .mcp-key-list li { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .mcp-key-list button { width: 100%; }
+    .mcp-key-list .mcp-key-actions { width: 100%; }
+  }
+</style>

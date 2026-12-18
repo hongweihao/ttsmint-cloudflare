@@ -1,0 +1,92 @@
+---
+import McpKeys from '../McpKeys.astro';
+import McpSetup from '../McpSetup.astro';
+import ApiAccess from '../ApiAccess.astro';
+import ChatGptConnections from '../ChatGptConnections.astro';
+import { settingsFor } from '../../i18n/settings.mjs';
+
+const { locale = 'en', selfHosted = false } = Astro.props;
+const copy = settingsFor(locale);
+---
+<section class="settings-page" data-settings-page data-locale={locale} aria-labelledby="settings-title">
+  <header class="settings-page-hero">
+    <p class="settings-kicker"><span></span>TTSMint<span></span></p>
+    <h1 id="settings-title">{copy.title}</h1>
+    <p>{copy.lead}</p>
+  </header>
+
+  <div class="settings-loading" data-settings-loading aria-live="polite" hidden>{copy.loading}</div>
+
+  <section class="settings-signin card" data-settings-anonymous aria-labelledby="settings-signin-title">
+    <div>
+      <h2 id="settings-signin-title">{copy.signInTitle}</h2>
+      <p>{copy.signInLead}</p>
+    </div>
+    <button class="primary-button" type="button" data-settings-sign-in>{copy.signInAction}</button>
+  </section>
+
+  <div class="settings-private" data-settings-private data-mcp-keys data-locale={locale} data-self-hosted={selfHosted ? 'true' : undefined} hidden>
+    <div class="settings-tabs" role="tablist" aria-label={copy.tabsLabel} aria-orientation="vertical">
+      <a id="settings-tab-mcp" data-settings-tab="mcp" href="#mcp" role="tab" aria-controls="settings-panel-mcp" aria-selected="true" tabindex="0">{copy.mcpTab}</a>
+      <a id="settings-tab-oauth" data-settings-tab="oauth" href="#oauth" role="tab" aria-controls="settings-panel-oauth" aria-selected="false" tabindex="-1">{copy.oauthTab}</a>
+      <a id="settings-tab-api" data-settings-tab="api" href="#api" role="tab" aria-controls="settings-panel-api" aria-selected="false" tabindex="-1">{copy.apiTab}</a>
+    </div>
+
+    <div class="settings-main">
+      <div class="settings-panels">
+        <section id="settings-panel-mcp" data-settings-panel="mcp" role="tabpanel" aria-labelledby="settings-tab-mcp" aria-hidden="false" tabindex="0">
+          <McpSetup locale={locale} selfHosted={selfHosted} />
+        </section>
+        <section id="settings-panel-oauth" data-settings-panel="oauth" role="tabpanel" aria-labelledby="settings-tab-oauth" aria-hidden="true" tabindex="0" hidden>
+          <ChatGptConnections locale={locale} selfHosted={selfHosted} />
+        </section>
+        <section id="settings-panel-api" data-settings-panel="api" role="tabpanel" aria-labelledby="settings-tab-api" aria-hidden="true" tabindex="0" hidden>
+          <ApiAccess locale={locale} selfHosted={selfHosted} />
+        </section>
+      </div>
+      <div data-settings-shared-keys><McpKeys locale={locale} /></div>
+    </div>
+  </div>
+</section>
+<noscript><p class="page-note">{copy.signInLead}</p></noscript>
+
+<style is:global>
+  .settings-page { position: relative; min-height: 680px; padding: 38px 0 64px; overflow: hidden; }
+  .settings-page::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 25rem), radial-gradient(circle at 82% 16%, color-mix(in srgb, var(--secondary) 8%, transparent), transparent 28rem); pointer-events: none; }
+  .settings-page-hero { width: min(var(--page), calc(100% - 40px)); margin: 0 auto 24px; text-align: left; }
+  .settings-kicker { margin: 0 0 10px; display: flex; align-items: center; gap: 12px; color: var(--primary-deep); font-size: 12px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+  .settings-kicker span { width: 24px; height: 1px; background: currentColor; }
+  .settings-page-hero h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); line-height: 1.1; letter-spacing: -.04em; }
+  .settings-page-hero > p:last-child { margin: 8px 0 0; color: var(--text-soft); font-size: 14px; }
+  .settings-loading, .settings-signin { width: min(560px, calc(100% - 40px)); margin: 60px auto; padding: 30px; color: var(--muted); text-align: center; }
+  .settings-loading[hidden], .settings-signin[hidden] { display: none; }
+  .settings-signin { display: flex; align-items: center; justify-content: space-between; gap: 24px; text-align: left; }
+  .settings-signin h2 { margin: 0 0 5px; font-size: 17px; }
+  .settings-signin p { margin: 0; color: var(--muted); font-size: 13px; }
+  .settings-signin .primary-button { flex: 0 0 auto; }
+  .settings-private { width: min(var(--page), calc(100% - 40px)); margin: 0 auto; display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; gap: 24px; }
+  .settings-private[hidden] { display: none; }
+  .settings-tabs { width: 100%; padding: 7px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: var(--shadow-sm); }
+  .settings-tabs a { display: block; padding: 12px 14px; border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 750; text-align: left; }
+  .settings-tabs a:hover { color: var(--text); background: var(--surface-soft); }
+  .settings-tabs a[aria-selected="true"] { color: var(--primary-deep); background: var(--primary-soft); }
+  .settings-main, .settings-panels { min-width: 0; }
+  .settings-tab-panel[hidden], .settings-panels > section[hidden] { display: none; }
+  .settings-panels > section > .billing-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .settings-panels > section .billing-card-icon { width: 50px; height: 50px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--line)); border-radius: 13px; color: var(--primary-deep); background: linear-gradient(145deg, var(--surface), var(--primary-soft)); }
+  .settings-panels > section .billing-card-icon svg { width: 26px; height: 26px; }
+  .settings-panels > section > .mcp-card, .settings-panels > section > .chatgpt-card { margin-top: 0; }
+  .settings-private [data-settings-shared-keys][hidden] { display: none; }
+  .settings-private [data-settings-shared-keys] { margin-top: 18px; }
+  @media (max-width: 760px) {
+    .settings-page { padding-top: 38px; }
+    .settings-page-hero { margin-bottom: 30px; }
+    .settings-page-hero h1 { font-size: 34px; }
+    .settings-page-hero > p:last-child { font-size: 14px; }
+    .settings-signin { align-items: stretch; flex-direction: column; margin-top: 42px; padding: 22px 20px; }
+    .settings-signin .primary-button { width: 100%; }
+    .settings-private { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .settings-tabs { flex-direction: row; overflow-x: auto; }
+    .settings-tabs a { min-width: max-content; flex: 1; padding-inline: 10px; text-align: center; white-space: nowrap; }
+  }
+</style>

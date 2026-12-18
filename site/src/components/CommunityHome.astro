@@ -1,0 +1,12 @@
+---
+import CommunityLayout from "../layouts/CommunityLayout.astro";
+import Composer from "./composer/Composer.astro";
+
+const title = 'Text to speech';
+---
+<CommunityLayout title={title}>
+  <h1>{title}</h1>
+  <p>Sign in to generate MP3 audio and subtitles.</p>
+  <Composer locale="en" generationNote="Free usage is shared across the website, API, and MCP. Limits reset daily at midnight UTC." revealResultOnSuccess selfHosted />
+  <script is:inline type="module" src="/client/composer.js"></script>
+</CommunityLayout>

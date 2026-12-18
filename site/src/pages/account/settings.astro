@@ -1,0 +1,8 @@
+---
+import CommunityLayout from "../../layouts/CommunityLayout.astro";
+import SettingsPage from "../../components/pages/SettingsPage.astro";
+---
+<CommunityLayout title="Settings">
+  <SettingsPage locale="en" selfHosted />
+  <script type="module" src="/client/settings.js"></script>
+</CommunityLayout>

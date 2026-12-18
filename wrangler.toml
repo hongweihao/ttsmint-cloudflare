@@ -1,0 +1,39 @@
+# 自建配置。把 PUBLIC_ORIGIN 改成你自己的 HTTPS 实例地址。
+name = "ttsmint-self-hosted"
+main = "src/self-hosted.ts"
+compatibility_date = "2026-08-18"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+# Wrangler 首次部署可在当前账户创建无 ID 的资源。已有 D1 可填自己的 database_id。
+[[d1_databases]]
+binding = "AUTH_DB"
+database_name = "ttsmint-self-hosted"
+migrations_dir = "./migrations"
+
+[[r2_buckets]]
+binding = "MCP_OUTPUTS"
+bucket_name = "ttsmint-self-hosted-mcp-outputs"
+
+[vars]
+DEPLOYMENT_PROFILE = "self-hosted"
+PUBLIC_ORIGIN = "https://ttsmint-self-hosted.example"
+MCP_OAUTH_ENABLED = "true"
+MCP_DOWNLOAD_ENABLED = "true"
+VOICE_CATALOG_V2_ENABLED = "true"
+MCP_FREE_MAX_INPUT_CHARACTERS = "2000"
+MCP_FREE_DAILY_REQUESTS_PER_USER = "20"
+MCP_FREE_DAILY_CHARACTERS_PER_USER = "10000"
+MCP_FREE_DAILY_REQUESTS = "100"
+MCP_FREE_CONCURRENCY = "2"
+
+[triggers]
+crons = ["* * * * *", "0 3 * * *"]

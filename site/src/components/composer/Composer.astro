@@ -1,0 +1,44 @@
+---
+import VoiceModal from './VoiceModal.astro';
+import ResultPanel from './ResultPanel.astro';
+import { uiFor } from '../../i18n/ui.mjs';
+import { defaultVoiceForLocale } from '../../client/voice-store.js';
+import { edgeVoiceName } from '../../../../src/voice-catalog/public';
+const { locale = 'en', initialText, generationNote, subtitlesEnabled = false, initialSubtitleFormat = 'srt', revealResultOnSuccess = false, autoDetectLanguage = true, defaultVoice = defaultVoiceForLocale(locale), selfHosted = false } = Astro.props;
+const ui = uiFor(locale);
+const home = ui.home;
+const voice = ui.voice;
+const edgeName = selfHosted ? edgeVoiceName(defaultVoice.ShortName) : undefined;
+const defaultName = edgeName ?? defaultVoice.FriendlyName;
+const defaultGender = { en: defaultVoice.Gender, 'zh-CN': defaultVoice.Gender === 'Female' ? '女声' : '男声', ja: defaultVoice.Gender === 'Female' ? '女性' : '男性', ko: defaultVoice.Gender === 'Female' ? '여성' : '남성', es: defaultVoice.Gender === 'Female' ? 'Femenina' : 'Masculina' }[locale] || defaultVoice.Gender;
+const defaultMeta = `${defaultVoice.Locale} · ${defaultGender}`;
+---
+<form class="composer-grid" id="composerForm" data-locale={locale} data-default-voice-id={defaultVoice.ShortName} data-default-voice-name={edgeName} data-self-hosted={selfHosted ? 'true' : undefined} data-auto-detect-language={autoDetectLanguage ? undefined : 'false'} data-reveal-result-on-success={revealResultOnSuccess ? 'true' : undefined}>
+  <div>
+    <div class="card composer-card">
+      <div class="step-head"><span class="step-number">1</span><h2>{home.input}</h2><button class="text-button" id="clearText" type="button">{home.clear}</button></div>
+      <label class="field-label" for="synthesisText">{home.content}</label>
+      <div class="textarea-wrap"><textarea id="synthesisText" name="input" maxlength="100000" placeholder={home.placeholder}>{initialText || home.sample}</textarea><span class="char-count" id="charCount"></span></div>
+      <div class="composer-divider"></div>
+      <div class="step-head"><span class="step-number">2</span><h2>{home.voiceAndTone}</h2><button class="text-button" id="resetControls" type="button">↻ {home.reset}</button></div>
+      <button class="voice-selected" id="openVoiceModal" type="button"><span class="voice-avatar">{defaultName.slice(0, 1)}</span><span class="voice-copy"><strong id="selectedVoiceName">{defaultName}</strong><span id="selectedVoiceMeta">{defaultMeta}</span></span><span class="voice-action"><span id="chooseVoiceLabel">{voice.choose}</span>›</span></button>
+      <div class="controls-grid">
+        <div class="control-card"><div class="control-head"><label for="rate">{home.rate}</label><output id="rateOutput">1.0×</output></div><input id="rate" type="range" min=".5" max="2" step=".1" value="1" /><div class="control-scale"><span>.5×</span><span>2×</span></div></div>
+        <div class="control-card"><div class="control-head"><label for="volume">{home.volume}</label><output id="volumeOutput">100%</output></div><input id="volume" type="range" min="0" max="200" step="5" value="100" /><div class="control-scale"><span>0%</span><span>200%</span></div></div>
+        <div class="control-card"><div class="control-head"><label for="pitch">{home.pitch}</label><output id="pitchOutput">0Hz</output></div><input id="pitch" type="range" min="-50" max="50" step="1" value="0" /><div class="control-scale"><span>-50</span><span>+50</span></div></div>
+      </div>
+      <div class="option-row"><label class="switch-label"><span class="switch"><input id="subtitlesToggle" type="checkbox" checked={subtitlesEnabled} /><span class="switch-track"></span></span><span class="switch-copy"><strong>{home.subtitle}</strong><span>{home.subtitleHint}</span></span></label><select class="select-field" id="subtitleFormat" disabled={!subtitlesEnabled}><option value="srt" selected={initialSubtitleFormat === 'srt'}>SRT</option><option value="vtt" selected={initialSubtitleFormat === 'vtt'}>WebVTT</option></select></div>
+      <button class="primary-button generate-button" id="generateSpeech" type="submit" disabled>♫ <span>{home.generate}</span></button>
+      <p class="generation-note">{generationNote ?? home.generationNote}</p>
+      <section class="guest-usage-panel" id="guestUsagePanel" aria-live="polite" hidden>
+        <p id="guestUsageMessage"></p>
+        <p id="guestUsageCountdown" hidden></p>
+        <button class="secondary-button" id="guestRetryButton" type="button" hidden></button>
+        <button class="secondary-button" id="guestAccountButton" type="button" hidden></button>
+      </section>
+      <div class="status-box" id="generationStatus" role="status"></div><ResultPanel />
+    </div>
+  </div>
+  <aside class="side-stack"><div class="card side-card"><span class="icon-badge">✦</span><h2>{home.tipsTitle}</h2><p>{home.tipsLead}</p><ul class="tip-list">{home.tips.map((tip) => <li>{tip}</li>)}</ul></div></aside>
+</form>
+<VoiceModal locale={locale} labels={voice} selfHosted={selfHosted} />

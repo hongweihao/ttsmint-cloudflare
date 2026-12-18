@@ -1,0 +1,12 @@
+---
+const { locale = 'en', selfHosted = false, official = process.env.SITE_PROFILE === 'official' } = Astro.props;
+const prefix = selfHosted || locale === 'en' ? '' : locale === 'zh-CN' ? '/zh' : `/${locale}`;
+const copy = {
+  en: { signIn: 'Sign in', account: 'Account', settings: 'Settings', billing: 'Billing & credits', signOut: 'Sign out' },
+  'zh-CN': { signIn: '登录', account: '账号', settings: '设置', billing: '账单与 Credits', signOut: '退出登录' },
+  ja: { signIn: 'ログイン', account: 'アカウント', settings: '設定', billing: '請求と Credits', signOut: 'ログアウト' },
+  ko: { signIn: '로그인', account: '계정', settings: '설정', billing: '결제 및 Credits', signOut: '로그아웃' },
+  es: { signIn: 'Iniciar sesión', account: 'Cuenta', settings: 'Configuración', billing: 'Facturación y créditos', signOut: 'Cerrar sesión' },
+}[locale] || { signIn: 'Sign in', account: 'Account', settings: 'Settings', billing: 'Billing & credits', signOut: 'Sign out' };
+---
+<div class="account-control" hidden={official && !selfHosted}><button class="account-button" id="accountButton" type="button" aria-haspopup="menu" aria-expanded="false" hidden={official && !selfHosted}><span class="account-avatar" id="accountAvatar" aria-hidden="true">T</span><span id="accountLabel">{copy.signIn}</span></button>{!(official && !selfHosted) && <div class="account-menu" id="accountMenu" role="menu" hidden><div class="account-summary"><strong id="accountMenuName">{copy.account}</strong><span id="accountMenuEmail"></span></div><a id="settingsLink" href={`${prefix}/account/settings/`} role="menuitem">{copy.settings}</a><a id="localAccountLink" href="/account/local/" role="menuitem" hidden>{locale === 'en' ? 'Manage account' : '账号管理'}</a>{!selfHosted && <a id="billingLink" href={`${prefix}/account/billing/`} role="menuitem">{copy.billing}</a>}<button id="logoutButton" type="button" role="menuitem">{copy.signOut}</button></div>}</div>

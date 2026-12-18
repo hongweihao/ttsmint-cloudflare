@@ -1,0 +1,33 @@
+---
+import { MCP_DEFAULT_LOCALE, mcpCopyFor, normalizeMcpLocale } from '../../public/client/mcp-i18n.js';
+const { locale = MCP_DEFAULT_LOCALE, selfHosted = false } = Astro.props;
+const copy = mcpCopyFor(normalizeMcpLocale(locale), selfHosted);
+---
+<section class="mcp-card" aria-labelledby="mcp-title">
+  <header class="mcp-heading">
+    <span class="mcp-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14" /></svg></span>
+    <div><h2 id="mcp-title">{copy.title}</h2><p>{copy.lead}</p></div>
+  </header>
+  <div class="mcp-endpoint" data-mcp-endpoint-panel>
+    <div class="mcp-endpoint-copy"><span class="mcp-label">{copy.endpointLabel}</span><code data-mcp-endpoint>/mcp</code></div>
+    <button class="secondary-button" type="button" data-mcp-copy-endpoint aria-label={copy.endpointAria}>{copy.copyEndpoint}</button>
+  </div>
+  <div class="mcp-config" data-mcp-config-panel>
+    <div><h3>{copy.configTitle}</h3><p>{copy.configHint}</p></div>
+    <div class="mcp-config-actions">
+      <button class="secondary-button" type="button" data-mcp-copy-config aria-label={copy.configAria}>{copy.copyConfig}</button>
+      <button class="secondary-button" type="button" data-mcp-copy-agent aria-label={copy.agentAria}>{copy.copyAgent}</button>
+    </div>
+  </div>
+  <details class="mcp-help">
+    <summary>{copy.instructionsTitle}</summary>
+    <ol>
+      <li>{copy.stepAdd}</li>
+      <li>{copy.stepServer} <code data-mcp-endpoint-inline>/mcp</code></li>
+      <li>{copy.stepAuth} <code>Authorization: Bearer &lt;YOUR_API_KEY&gt;</code></li>
+      <li>{copy.stepTools}</li>
+    </ol>
+    <p>{copy.usage}</p>
+    <p>{copy.clientRequirements}</p>
+  </details>
+</section>

@@ -1,0 +1,28 @@
+---
+const { labels = {}, locale = 'en', selfHosted = false } = Astro.props;
+const closeLabel = { en: 'Close', 'zh-CN': '关闭', ja: '閉じる', ko: '닫기', es: 'Cerrar' }[locale] || 'Close';
+const filterCopy = {
+  en: { recommended: 'Recommended', all: 'All voices', retry: 'Retry', auto: 'Auto detect' },
+  'zh-CN': { recommended: '推荐', all: '全部音色', retry: '重试', auto: '自动检测' },
+  ja: { recommended: 'おすすめ', all: 'すべての音声', retry: '再試行', auto: '自動検出' },
+  ko: { recommended: '추천', all: '모든 음성', retry: '다시 시도', auto: '자동 감지' },
+  es: { recommended: 'Recomendadas', all: 'Todas las voces', retry: 'Reintentar', auto: 'Detectar' },
+}[locale] || { recommended: 'Recommended', all: 'All voices', retry: 'Retry' };
+const copy = { eyebrow: labels.eyebrow || 'Voice library', title: labels.title || 'Choose the right voice', refresh: labels.refresh || 'Refresh', close: closeLabel, ...labels };
+const compactCopy = locale === 'zh-CN'
+  ? { title: '选择音色', region: '国家或地区', allRegions: '全部国家或地区', language: '语言', allLanguages: '全部语言', gender: '性别', allGenders: '全部性别' }
+  : { title: 'Choose a voice', region: 'Country or region', allRegions: 'All countries and regions', language: 'Language', allLanguages: 'All languages', gender: 'Gender', allGenders: 'All genders' };
+---
+<div class="modal" id="voiceModal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle" hidden data-locale={locale}>
+  <button class="modal-backdrop" type="button" data-close-modal aria-label={copy.close || copy.refresh}></button>
+  <section class="modal-panel"><header class="modal-header"><div><span class="eyebrow" hidden={selfHosted}>{copy.eyebrow}</span><h2 id="voiceModalTitle">{selfHosted ? compactCopy.title : copy.title}</h2></div><button class="modal-close" type="button" data-close-modal aria-label={copy.close || copy.refresh}><span aria-hidden="true">×</span></button></header>
+    <div class="voice-modal-toolbar"><div class="filter-row voice-library-tabs" id="voiceLibraryTabs" role="tablist" aria-label={copy.title} hidden={selfHosted}><button class="filter-chip active" type="button" data-catalog-tab="recommended" role="tab" aria-selected="true">{filterCopy.recommended}</button><button class="filter-chip" type="button" data-catalog-tab="all" role="tab" aria-selected="false">{filterCopy.all}</button></div><p class="muted" id="voiceCatalogState" aria-live="polite"></p></div>
+    <div class="voice-select-filters" id="voiceSelectFilters" hidden={!selfHosted}>
+      <label><span class="sr-only">{compactCopy.region}</span><select id="voiceRegionFilter"><option value="all">{compactCopy.allRegions}</option></select></label>
+      <label><span class="sr-only">{compactCopy.language}</span><select id="voiceLanguageFilter"><option value="all">{compactCopy.allLanguages}</option></select></label>
+      <label><span class="sr-only">{compactCopy.gender}</span><select id="voiceGenderFilter"><option value="all">{compactCopy.allGenders}</option></select></label>
+    </div>
+    <div id="voiceDynamicFilters" data-auto-label={filterCopy.auto || 'Auto detect'} hidden={selfHosted}></div>
+    <div class="voice-library" id="voiceLibrary"></div><div class="modal-footer"><span id="voiceCount" aria-live="polite"></span><button class="text-button" type="button" id="retryVoiceCatalog" hidden={selfHosted}>{filterCopy.retry}</button></div>
+  </section>
+</div>

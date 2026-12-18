@@ -1,0 +1,40 @@
+---
+import AccountControl from "../components/auth/AccountControl.astro";
+
+const { title, showAccountControl = true } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-locale="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>{title} · TTSMint</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="community-header">
+      <a class="community-brand" href="/">TTSMint</a>
+      <nav aria-label="Site navigation">
+        <a href="/account/settings/">MCP &amp; API</a>
+        {showAccountControl && <AccountControl locale="en" selfHosted />}
+      </nav>
+    </header>
+    <main class="community-main" id="main"><slot /></main>
+    {showAccountControl && <script is:inline type="module" src="/client/auth.js"></script>}
+  </body>
+</html>
+
+<style>
+  .community-header, .community-main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  .community-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+  .community-brand { font-size: 20px; font-weight: 800; }
+  nav { display: flex; align-items: center; gap: 16px; }
+  nav > a { font-size: 14px; white-space: nowrap; }
+  .community-main { padding: 30px 0 64px; }
+  @media (max-width: 480px) {
+    .community-header { flex-wrap: wrap; padding-block: 10px; }
+    nav { gap: 8px; }
+  }
+</style>

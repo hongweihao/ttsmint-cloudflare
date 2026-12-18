@@ -1,0 +1,49 @@
+---
+import { buildSpeechCurl, MCP_DEFAULT_LOCALE, mcpCopyFor, normalizeMcpLocale, READER_MODEL } from '../../public/client/mcp-i18n.js';
+import { FALLBACK_VOICE } from '../client/voice-store.js';
+import { edgeVoiceName } from '../../../src/voice-catalog/public';
+const { locale = MCP_DEFAULT_LOCALE, selfHosted = false } = Astro.props;
+const copy = mcpCopyFor(normalizeMcpLocale(locale), selfHosted);
+const defaultVoiceId = FALLBACK_VOICE.ShortName;
+const defaultVoiceLabel = selfHosted
+  ? edgeVoiceName(defaultVoiceId) ?? FALLBACK_VOICE.FriendlyName
+  : `${FALLBACK_VOICE.FriendlyName} · ${defaultVoiceId}`;
+---
+<section class="mcp-card" aria-labelledby="api-access-title">
+  <header class="mcp-heading">
+    <span class="mcp-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14" /></svg></span>
+    <div><h2 id="api-access-title">{copy.readerTitle}</h2><p>{copy.readerLead}</p></div>
+  </header>
+  <div class="mcp-reader-fields">
+    <div class="mcp-reader-field"><span class="mcp-label">{copy.readerUrlLabel}</span><code data-reader-url>/v1/audio/speech</code><button class="secondary-button" type="button" data-reader-copy-url>{copy.readerCopyUrl}</button></div>
+    <div class="mcp-reader-field"><span class="mcp-label">{copy.readerModelLabel}</span><code>{READER_MODEL}</code><button class="secondary-button" type="button" data-reader-copy-model>{copy.readerCopyModel}</button></div>
+    <div class="mcp-reader-field"><label class="mcp-label" for="api-access-voice">{copy.readerVoiceLabel}</label><select id="api-access-voice" data-reader-voice><option value={defaultVoiceId}>{defaultVoiceLabel}</option></select><button class="secondary-button" type="button" data-reader-copy-voice>{copy.readerCopyVoice}</button></div>
+  </div>
+  <div class="speech-api-example">
+    <p>{copy.readerTemplateHint}</p>
+    <pre><code data-reader-example>{buildSpeechCurl('/v1/audio/speech', defaultVoiceId)}</code></pre>
+    <button class="secondary-button" type="button" data-reader-copy-template>{copy.readerCopyTemplate}</button>
+  </div>
+  <p>{copy.readerBilling}</p>
+</section>
+
+<style>
+  .speech-api-example {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .speech-api-example pre {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .speech-api-example code { color: var(--text); }
+  .speech-api-example button { justify-self: start; }
+</style>

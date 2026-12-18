@@ -1,0 +1,4 @@
+# Generate independent secrets with: node scripts/generate-secrets.mjs
+LOCAL_AUTH_PEPPER=
+LOCAL_AUTH_SETUP_TOKEN=
+MCP_DOWNLOAD_SIGNING_KEYS=
