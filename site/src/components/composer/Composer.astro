@@ -12,6 +12,7 @@ const edgeName = selfHosted ? edgeVoiceName(defaultVoice.ShortName) : undefined;
 const defaultName = edgeName ?? defaultVoice.FriendlyName;
 const defaultGender = { en: defaultVoice.Gender, 'zh-CN': defaultVoice.Gender === 'Female' ? '女声' : '男声', ja: defaultVoice.Gender === 'Female' ? '女性' : '男性', ko: defaultVoice.Gender === 'Female' ? '여성' : '남성', es: defaultVoice.Gender === 'Female' ? 'Femenina' : 'Masculina' }[locale] || defaultVoice.Gender;
 const defaultMeta = `${defaultVoice.Locale} · ${defaultGender}`;
+const githubRepoUrl = 'https://github.com/hongweihao/ttsmint-cloudflare';
 ---
 <form class="composer-grid" id="composerForm" data-locale={locale} data-default-voice-id={defaultVoice.ShortName} data-default-voice-name={edgeName} data-self-hosted={selfHosted ? 'true' : undefined} data-auto-detect-language={autoDetectLanguage ? undefined : 'false'} data-reveal-result-on-success={revealResultOnSuccess ? 'true' : undefined}>
   <div>
@@ -29,12 +30,13 @@ const defaultMeta = `${defaultVoice.Locale} · ${defaultGender}`;
       </div>
       <div class="option-row"><label class="switch-label"><span class="switch"><input id="subtitlesToggle" type="checkbox" checked={subtitlesEnabled} /><span class="switch-track"></span></span><span class="switch-copy"><strong>{home.subtitle}</strong><span>{home.subtitleHint}</span></span></label><select class="select-field" id="subtitleFormat" disabled={!subtitlesEnabled}><option value="srt" selected={initialSubtitleFormat === 'srt'}>SRT</option><option value="vtt" selected={initialSubtitleFormat === 'vtt'}>WebVTT</option></select></div>
       <button class="primary-button generate-button" id="generateSpeech" type="submit" disabled>♫ <span>{home.generate}</span></button>
-      <p class="generation-note">{generationNote ?? home.generationNote}</p>
+      <p class="generation-note">{generationNote ?? home.generationNote}{!selfHosted && <> <a href={githubRepoUrl} target="_blank" rel="noopener noreferrer">{home.generationNoteRepo}</a>.</>}</p>
       <section class="guest-usage-panel" id="guestUsagePanel" aria-live="polite" hidden>
         <p id="guestUsageMessage"></p>
         <p id="guestUsageCountdown" hidden></p>
         <button class="secondary-button" id="guestRetryButton" type="button" hidden></button>
         <button class="secondary-button" id="guestAccountButton" type="button" hidden></button>
+        {!selfHosted && <a class="secondary-button" id="guestSelfHostLink" href={githubRepoUrl} target="_blank" rel="noopener noreferrer" hidden>{home.selfHostCta}</a>}
       </section>
       <div class="status-box" id="generationStatus" role="status"></div><ResultPanel />
     </div>

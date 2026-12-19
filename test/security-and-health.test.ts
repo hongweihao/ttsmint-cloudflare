@@ -70,11 +70,76 @@ describe("self-hosted security boundaries & health checks", () => {
     expect(await resp.json()).toEqual({ error: { code: "INTERNAL_ERROR", message: "Internal server error." } });
   });
 
-  it("applies security headers and HSTS to static web responses", async () => {
-    const resp = await worker.fetch(new Request(`${ORIGIN}/`), makeEnv());
+  it("applies security headers, HSTS, Link discovery headers, and Markdown negotiation to static web responses", async () => {
+    const htmlEnv = makeEnv({
+      ASSETS: {
+        fetch: async () => new Response(
+          '<!doctype html><html><head><title>TTSMint</title><meta name="description" content="Self-hosted TTS"></head><body><nav>Skip</nav><main><h1>Text to speech</h1><p>Sign in to generate MP3 audio.</p></main></body></html>',
+          { headers: { "content-type": "text/html; charset=utf-8" } },
+        ),
+      } as unknown as Fetcher,
+    });
+    const resp = await worker.fetch(new Request(`${ORIGIN}/`), htmlEnv);
     expect(resp.status).toBe(200);
     expect(resp.headers.get("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
     expect(resp.headers.get("X-Frame-Options")).toBe("DENY");
     expect(resp.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(resp.headers.get("Vary")).toContain("Accept");
+    expect(resp.headers.get("Link")).toContain('</.well-known/api-catalog>; rel="api-catalog"');
+    expect(resp.headers.get("Link")).toContain('</.well-known/mcp/server-card.json>; rel="https://modelcontextprotocol.io/rel/server-card"');
+
+    const mdResp = await worker.fetch(new Request(`${ORIGIN}/`, { headers: { Accept: "text/markdown" } }), htmlEnv);
+    expect(mdResp.status).toBe(200);
+    expect(mdResp.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(mdResp.headers.get("Vary")).toContain("Accept");
+    expect(Number(mdResp.headers.get("x-markdown-tokens"))).toBeGreaterThan(0);
+    const mdText = await mdResp.text();
+    expect(mdText).toContain("# Text to speech");
+    expect(mdText).toContain("Sign in to generate MP3 audio.");
+    expect(mdText).not.toContain("Skip");
+  });
+
+  it("exposes AgentReady discovery manifests and MCP server card for self-hosted deployments", async () => {
+    const env = makeEnv({ MCP_OAUTH_ENABLED: "true" });
+
+    const catalog = await worker.fetch(new Request(`${ORIGIN}/.well-known/api-catalog`), env);
+    expect(catalog.status).toBe(200);
+    expect(catalog.headers.get("Content-Type")).toContain("application/linkset+json");
+    const catalogJson = await catalog.json() as { linkset: Array<{ anchor: string }> };
+    expect(catalogJson.linkset.map((entry) => entry.anchor)).toContain(`${ORIGIN}/v1/audio/speech`);
+
+    const openapi = await worker.fetch(new Request(`${ORIGIN}/openapi.json`), env);
+    expect(openapi.status).toBe(200);
+    const openapiJson = await openapi.json() as { openapi: string; paths: Record<string, unknown> };
+    expect(openapiJson.openapi).toBe("3.1.0");
+    expect(openapiJson.paths).toHaveProperty("/v1/audio/speech");
+    expect(openapiJson.paths).toHaveProperty("/v1/voices");
+
+    const serverCard = await worker.fetch(new Request(`${ORIGIN}/.well-known/mcp/server-card.json`), env);
+    expect(serverCard.status).toBe(200);
+    const cardJson = await serverCard.json() as {
+      serverInfo: { name: string };
+      transport: { type: string; endpoint: string };
+      capabilities: string[];
+      tools: Array<{ name: string }>;
+    };
+    expect(cardJson.serverInfo.name).toBe("ttsmint");
+    expect(cardJson.transport).toEqual({ type: "streamable-http", endpoint: "/mcp" });
+    expect(cardJson.capabilities).toContain("tools");
+    expect(cardJson.tools.map((tool) => tool.name)).toEqual(["list_voices", "generate_speech", "list_recent_generations"]);
+
+    const indexResp = await worker.fetch(new Request(`${ORIGIN}/.well-known/agent-skills/index.json`), env);
+    const skillResp = await worker.fetch(new Request(`${ORIGIN}/.well-known/agent-skills/ttsmint/SKILL.md`), env);
+    expect(indexResp.status).toBe(200);
+    expect(skillResp.status).toBe(200);
+    const indexJson = await indexResp.json() as { skills: Array<{ digest: string; url: string }> };
+    const skillBytes = await skillResp.arrayBuffer();
+    const hashBuffer = await crypto.subtle.digest("SHA-256", skillBytes);
+    const expectedDigest = `sha256:${Array.from(new Uint8Array(hashBuffer), (b) => b.toString(16).padStart(2, "0")).join("")}`;
+    expect(indexJson.skills[0].digest).toBe(expectedDigest);
+
+    const llmsResp = await worker.fetch(new Request(`${ORIGIN}/llms.txt`), env);
+    expect(llmsResp.status).toBe(200);
+    expect(await llmsResp.text()).toContain("# TTSMint (Self-Hosted)");
   });
 });

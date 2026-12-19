@@ -1,3 +1,4 @@
+import { handleAgentReadyRequest } from "./agent-ready/routes";
 import { jsonError } from "./auth/http";
 import { LocalAccountRepository } from "./auth/local-repository";
 import { handleLocalAuthRequest } from "./auth/local-routes";
@@ -66,6 +67,8 @@ async function routeSelfHosted(request: Request, bindings: Env, ctx?: ExecutionC
   const health = handleHealth(request, path);
   if (health) return health;
   if (isDisabledRoute(path)) return jsonError("NOT_FOUND", "Endpoint not found.", 404);
+  const agentReady = await handleAgentReadyRequest(request, env, path);
+  if (agentReady) return agentReady;
   if (path === "/auth/session") return readSession(request, env);
   if (path === "/auth/logout") return logoutSession(request, env);
   if (path.startsWith("/auth/")) {

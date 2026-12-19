@@ -18,7 +18,9 @@ const english = {
     sample: 'Welcome to TTSMint. Choose a voice you like and give every line a little more character.',
     sampleTitle: 'Listen to an English voice sample', sampleLabel: 'No account needed to listen',
     heroAccessNote: 'Listen to fixed voice samples or run text to speech online up to 500 Unicode characters without an account. Guests get 2 daily attempts per shared network.',
-    generationNote: 'Guest text is limited to 500 Unicode characters per try and two attempts per shared network each day, including failed attempts. The limit resets at 00:00 UTC with a 30-second cooldown between tries. For higher limits, personal accounts, or API and MCP workflows, deploy the open-source self-hosted edition.',
+    generationNote: 'Guest text is limited to 500 Unicode characters per try and two attempts per shared network each day, including failed attempts. The limit resets at 00:00 UTC with a 30-second cooldown between tries. For higher limits, personal accounts, or API and MCP workflows:',
+    generationNoteRepo: 'Deploy free self-hosted edition on GitHub',
+    selfHostCta: 'Deploy free self-hosted edition on GitHub',
   },
   voice: { eyebrow: 'Voice library', title: 'Choose the right voice', search: 'Search by name, language, or region', refresh: 'Refresh', all: 'All', other: 'Other', count: '{n} voices', empty: 'No voices match your search.', local: 'Built-in voices', loaded: 'Full voice library synced', keyHint: 'Self-hosted instances support synced custom voice catalogs', loadError: 'Could not sync voices. Check your connection.', choose: 'Change voice', filters: { en: 'English', zh: 'Chinese', ja: 'Japanese', ko: 'Korean', es: 'Spanish' } },
   guide: {
@@ -60,7 +62,7 @@ const english = {
     ],
       extra: {
         title: 'Official Free Experience vs. Self-Hosted Edition',
-        lead: 'Use this text to speech FAQ comparison table to decide whether the free hosted tool—including [text to MP3](/text-to-mp3/), [speech with subtitles](/text-to-speech-with-subtitles/), and [French pronunciation audio](/french-pronunciation-audio/)—fits your short script, or whether [deploying the open-source package](/about/) on your own Cloudflare account makes more sense. You can also compare [Narakeet alternative workflows](/alternatives/narakeet/) and always review generated audio for dates, numbers, and proper names before publishing.',
+        lead: 'Use this text to speech FAQ comparison table to decide whether the free hosted tool—including [text to MP3](/text-to-mp3/), [speech with subtitles](/text-to-speech-with-subtitles/), and [French pronunciation audio](/french-pronunciation-audio/)—fits your short script, or whether deploying the [open-source self-hosted edition on GitHub](https://github.com/hongweihao/ttsmint-cloudflare) on your own Cloudflare account makes more sense (see [About](/about/)). You can also compare [Narakeet alternative workflows](/alternatives/narakeet/) and always review generated audio for dates, numbers, and proper names before publishing.',
         table: {
           headers: ['Capability', 'Official Hosted Site (ttsmint.com)', 'Open-Source Self-Hosted Worker'],
           rows: [
@@ -90,7 +92,9 @@ const localized = {
       why: '为高效创作流程而设计', whyLead: '官网免注册即可体验语音合成，也可按需部署开源自建版满足长期高频需求。',
       sampleTitle: '试听中文音色样例', sampleLabel: '试听无需账号',
       heroAccessNote: '无需账号即可试听音色，也可直接进行在线文本转语音，每次支持 500 个 Unicode 字符（每日同一共享网络 2 次）。',
-      generationNote: '官网体验版免注册即可使用：每次最多 500 个 Unicode 字符，同一共享网络每天可尝试 2 次（含失败尝试），按 UTC 00:00 重置并间隔 30 秒。如需更大字符上限、个人账号或 API/MCP 能力，可部署开源自建版。',
+      generationNote: '官网体验版免注册即可使用：每次最多 500 个 Unicode 字符，同一共享网络每天可尝试 2 次（含失败尝试），按 UTC 00:00 重置并间隔 30 秒。如需更大字符上限、个人账号或 API/MCP 能力：',
+      generationNoteRepo: '在 GitHub 部署免费开源自建版',
+      selfHostCta: '在 GitHub 部署免费开源自建版',
       features: [
         ['免注册免费体验短文本', '无需登录即可试听固定样本，并在线生成与下载最多 500 个 Unicode 字符的语音。'],
         ['覆盖多语言与地区音色', '提供简体中文、英语、日语、韩语、西班牙语等数十种语言音色，方便匹配口音。'],
@@ -137,7 +141,7 @@ const localized = {
       ],
       extra: {
         title: '官网免费体验版 vs 开源自建版对比',
-        lead: '通过这份语音合成常见问题对比表，你可以快速判断是直接使用官网免费体验（以及英文版 [Text to MP3](/text-to-mp3/) 与[语音字幕工具](/text-to-speech-with-subtitles/)），还是前往[关于页与开源自建指南（英文）](/about/)按需部署自建实例。',
+        lead: '通过这份语音合成常见问题对比表，你可以快速判断是直接使用官网免费体验（以及英文版 [Text to MP3](/text-to-mp3/) 与[语音字幕工具](/text-to-speech-with-subtitles/)），还是前往 [GitHub 开源自建仓库](https://github.com/hongweihao/ttsmint-cloudflare)或[关于页与开源自建指南（英文）](/about/)按需部署自建实例。',
         table: {
           headers: ['能力维度', '官网免费体验版 (ttsmint.com)', '开源自建版 (Cloudflare Workers)'],
           rows: [
@@ -165,7 +169,9 @@ const localized = {
       why: '制作フローに合わせたテキスト読み上げ', whyLead: '公式サイトでは登録不要の無料枠でテキスト読み上げをすぐ試せ、継続利用にはオープンソースのセルフホスト版も選べます。',
       sampleTitle: '日本語音声のサンプルを試聴', sampleLabel: '試聴にログイン不要',
       heroAccessNote: '音声サンプルの試聴に加え、500 Unicode 文字までの短文なら登録不要でテキスト読み上げと MP3・字幕ダウンロードを1日2回まで無料体験できます。',
-      generationNote: '公式サイトのゲスト体験では、ログインなしで1回500 Unicode文字までのテキスト読み上げを実行できます（同一共有ネットワークで1日2回まで・失敗含む、UTC 00:00リセット、30秒間隔）。より長い原稿や API/MCP 連携が必要な場合は、オープンソースのセルフホスト版をご利用ください。',
+      generationNote: '公式サイトのゲスト体験では、ログインなしで1回500 Unicode文字までのテキスト読み上げを実行できます（同一共有ネットワークで1日2回まで・失敗含む、UTC 00:00リセット、30秒間隔）。より長い原稿や API/MCP 連携が必要な場合：',
+      generationNoteRepo: 'GitHub で無料のセルフホスト版をデプロイ',
+      selfHostCta: 'GitHub で無料セルフホスト版をデプロイ',
       features: [
         ['登録不要でテキスト読み上げを体験', '固定サンプルは制限なく試聴でき、自分の原稿も500文字までログイン不要で生成・保存できます。'],
         ['多言語の音声ライブラリ', '日本語・英語・中国語・韓国語・スペイン語など多彩な地域の声を選択できます。'],
@@ -212,7 +218,7 @@ const localized = {
       ],
       extra: {
         title: '公式無料体験版とセルフホスト版の比較',
-        lead: '音声読み上げ FAQ のまとめとして、公式サイトの無料体験とオープンソースのセルフホスト版の違いを比較表に整理しました。音声読み上げ FAQ の各項目とあわせて、制作規模や API 連携の有無に応じて最適な方式をお選びください。日本語の専用案内は[日本語読み上げツール（英語ページ）](/japanese-text-to-speech/)、字幕出力は[字幕付き音声ツール（英語ページ）](/text-to-speech-with-subtitles/)も参照できます。',
+        lead: '音声読み上げ FAQ のまとめとして、公式サイトの無料体験と [GitHub セルフホスト版](https://github.com/hongweihao/ttsmint-cloudflare)の違いを比較表に整理しました。音声読み上げ FAQ の各項目とあわせて、制作規模や API 連携の有無に応じて最適な方式をお選びください。日本語の専用案内は[日本語読み上げツール（英語ページ）](/japanese-text-to-speech/)、字幕出力は[字幕付き音声ツール（英語ページ）](/text-to-speech-with-subtitles/)も参照できます。',
         table: {
           headers: ['比較項目', '公式無料体験サイト (ttsmint.com)', 'オープンソース・セルフホスト版'],
           rows: [
@@ -239,7 +245,9 @@ const localized = {
       why: '창작 작업 흐름에 맞춘 텍스트 음성 변환', whyLead: '공식 웹사이트에서는 로그인 없이 무료 한도 내에서 바로 테스트할 수 있고, 더 많은 작업에는 오픈소스 셀프 호스팅 에디션을 배포할 수 있습니다.',
       sampleTitle: '한국어 음성 샘플 듣기', sampleLabel: '로그인 없이 미리 듣기',
       heroAccessNote: '고정 샘플을 제한 없이 듣고, 최대 500 Unicode자의 짧은 텍스트도 계정 없이 무료 텍스트 음성 변환으로 생성·다운로드할 수 있습니다 (하루 2회).',
-      generationNote: '공식 체험판에서는 로그인 없이 한 번에 최대 500 Unicode자까지 텍스트 음성 변환을 무료로 이용할 수 있으며, 실패한 시도를 포함해 같은 공유 네트워크에서 하루 2회까지 가능합니다(UTC 00:00 초기화, 30초 간격). 더 긴 원고나 API·MCP 연동은 오픈소스 셀프 호스팅 버전을 이용하세요.',
+      generationNote: '공식 체험판에서는 로그인 없이 한 번에 최대 500 Unicode자까지 텍스트 음성 변환을 무료로 이용할 수 있으며, 실패한 시도를 포함해 같은 공유 네트워크에서 하루 2회까지 가능합니다(UTC 00:00 초기화, 30초 간격). 더 긴 원고나 API·MCP 연동이 필요하다면:',
+      generationNoteRepo: 'GitHub에서 무료 셀프 호스팅 버전 배포',
+      selfHostCta: 'GitHub에서 무료 셀프 호스팅 에디션 배포',
       features: [
         ['가입 없이 바로 체험하는 짧은 텍스트 생성', '고정 음성 샘플 비교는 물론, 500자 이하 짧은 원고를 로그인 없이 MP3와 자막으로 내려받을 수 있습니다.'],
         ['다국어 및 지역별 음성', '한국어(ko-KR), 영어, 일본어, 중국어, 스페인어 등 다양한 언어 음성을 제공합니다.'],
@@ -272,7 +280,7 @@ const localized = {
           '다시 시도하기 전에 작성 중인 원고와 이미 생성한 파일을 먼저 보관하세요. 페이지를 새로고침하면 저장하지 않은 내용이 사라질 수 있습니다.',
           '선택한 음성이 텍스트 언어와 맞는지 살펴보고, 표시된 오류와 설정도 기록하세요. 자막이 필요하면 SRT 또는 WebVTT 옵션이 켜져 있는지 확인하세요.',
           '연속으로 버튼을 누르지 말고 기존 결과 플레이어와 다운로드 파일부터 확인하세요. 결과가 없고 요청이 실패한 것을 확인한 뒤 필요하면 한 번 더 시도하세요.',
-          '문제가 계속되면 발생한 시간과 시간대, 페이지, 브라우저, 오류 메시지와 관련 설정을 이메일로 보내 주세요. 원고, 오디오, 비밀번호, API Key, 인증 코드 또는 결제 정보는 보내지 마세요.',
+          '문제가 계속되면 발생한 시간과 시간대, 페이지, 브라우저, 오류 메시지와 관련 설정을 GitHub Issues에 남겨 주세요. 원고, 오디오, 비밀번호, API Key, 인증 코드 또는 결제 정보는 공개 이슈에 올리지 마세요.',
         ],
         termsLead: '이용 조건은 영문 약관에서 확인할 수 있습니다.',
       },
@@ -298,7 +306,7 @@ const localized = {
       ],
       extra: {
         title: '공식 무료 체험판 vs 오픈소스 셀프 호스팅 비교',
-        lead: 'TTS 자주 묻는 질문 핵심 내용을 한눈에 비교해 내 작업 규모와 목적에 가장 알맞은 방식을 선택하세요. 공식 웹이나 [한국어 전용 도구 페이지(영문)](/korean-text-to-speech/)에서 짧은 대본과 발음을 먼저 점검한 뒤, 자막 작업은 [음성·자막 도구(영문)](/text-to-speech-with-subtitles/)로 이어가고 장기 API·MCP 연동이나 자체 일일 한도가 필요할 때 셀프 호스팅으로 전환하는 흐름을 권장합니다. 중요한 날짜, 숫자, 브랜드명이나 고유명사는 배포 전 생성된 오디오를 끝까지 직접 재생해 정확히 검증하세요.',
+        lead: 'TTS 자주 묻는 질문 핵심 내용을 한눈에 비교해 내 작업 규모와 목적에 가장 알맞은 방식을 선택하세요. 공식 웹이나 [한국어 전용 도구 페이지(영문)](/korean-text-to-speech/)에서 짧은 대본과 발음을 먼저 점검한 뒤, 자막 작업은 [음성·자막 도구(영문)](/text-to-speech-with-subtitles/)로 이어가고 장기 API·MCP 연동이나 자체 일일 한도가 필요할 때 [GitHub 오픈소스 셀프 호스팅 에디션](https://github.com/hongweihao/ttsmint-cloudflare)으로 전환하는 흐름을 권장합니다. 중요한 날짜, 숫자, 브랜드명이나 고유명사는 배포 전 생성된 오디오를 끝까지 직접 재생해 정확히 검증하세요.',
         table: {
           headers: ['구분 항목', '공식 무료 체험 사이트 (ttsmint.com)', '오픈소스 셀프 호스팅 에디션'],
           rows: [
@@ -316,7 +324,7 @@ const localized = {
           '다시 시도하기 전에 작성 중인 원고와 이미 생성한 파일을 보관하세요. 새로고침하면 저장하지 않은 내용이 사라질 수 있습니다.',
           '텍스트 언어와 선택한 음성을 확인하고 표시된 오류와 설정을 기록하세요. 자막이 필요하면 SRT 또는 WebVTT가 선택되어 있는지도 살펴보세요.',
           '연속으로 버튼을 누르지 말고 기존 플레이어와 다운로드 파일부터 확인하세요. 결과가 없고 요청이 실패한 것을 확인한 뒤 필요하면 한 번 더 시도하세요.',
-          '지원팀에 문의할 때는 발생 시간과 시간대, 페이지, 브라우저, 오류 메시지와 관련 설정만 적으세요. 원고·오디오·비밀번호·API Key·인증 코드·결제 정보는 이메일에 포함하지 마세요.',
+          'GitHub Issues로 문의할 때는 발생 시간과 시간대, 페이지, 브라우저, 오류 메시지와 관련 설정만 적으세요. 원고·오디오·비밀번호·API Key·인증 코드·결제 정보는 공개 이슈에 포함하지 마세요.',
         ],
         termsLead: '이용 조건은 영문 약관에서 확인할 수 있습니다.',
       },
@@ -336,7 +344,9 @@ const localized = {
       why: 'Diseñado para flujos creativos de texto a voz', whyLead: 'Prueba nuestro conversor de texto a voz gratis sin crear cuenta, o instala la versión autoalojada de código abierto para proyectos continuos.',
       sampleTitle: 'Escucha una muestra de voz en español', sampleLabel: 'Escuchar no requiere cuenta',
       heroAccessNote: 'Escucha muestras fijas y convierte texto a voz gratis hasta 500 caracteres Unicode sin cuenta, con 2 intentos diarios por red compartida.',
-      generationNote: 'Los visitantes pueden probar texto a voz sin cuenta hasta 500 caracteres Unicode por intento y 2 intentos diarios por red compartida (incluidos los fallidos), con reinicio a las 00:00 UTC y 30 segundos de espera. Si necesitas mayor límite, cuentas locales o API/MCP, despliega la edición autoalojada.',
+      generationNote: 'Los visitantes pueden probar texto a voz sin cuenta hasta 500 caracteres Unicode por intento y 2 intentos diarios por red compartida (incluidos los fallidos), con reinicio a las 00:00 UTC y 30 segundos de espera. Para mayor límite, cuentas locales o API/MCP:',
+      generationNoteRepo: 'Despliega la edición autoalojada gratis en GitHub',
+      selfHostCta: 'Despliega la edición autoalojada gratis en GitHub',
       features: [
         ['Muestras y textos breves sin cuenta', 'Escucha voces de referencia y genera audio de hasta 500 caracteres sin registrarte.'],
         ['Voces multilingües por región', 'Elige entre español (es-ES y es-MX), inglés, japonés, coreano, chino y más idiomas.'],
@@ -383,7 +393,7 @@ const localized = {
       ],
       extra: {
         title: 'Web gratuita oficial vs. Edición autoalojada',
-        lead: 'Consulta este resumen de preguntas sobre voz sintética para elegir entre la prueba rápida en línea—incluidas la [herramienta de español (en inglés)](/spanish-text-to-speech/) y [voz con subtítulos (en inglés)](/text-to-speech-with-subtitles/)—y tu propio despliegue en Cloudflare Workers. Verifica siempre la pronunciación de fechas, cifras y nombres propios antes de publicar tu archivo final.',
+        lead: 'Consulta este resumen de preguntas sobre voz sintética para elegir entre la prueba rápida en línea—incluidas la [herramienta de español (en inglés)](/spanish-text-to-speech/) y [voz con subtítulos (en inglés)](/text-to-speech-with-subtitles/)—y tu propio despliegue en [GitHub (ttsmint-cloudflare)](https://github.com/hongweihao/ttsmint-cloudflare). Verifica siempre la pronunciación de fechas, cifras y nombres propios antes de publicar tu archivo final.',
         table: {
           headers: ['Característica', 'Web gratuita oficial (ttsmint.com)', 'Edición autoalojada (Código abierto)'],
           rows: [

@@ -94,7 +94,7 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 .brand-mark i:nth-child(2), .brand-mark i:nth-child(4) { height: 15px; }
 .brand-mark i:nth-child(3) { height: 23px; }
 .desktop-nav { display: flex; align-items: stretch; align-self: stretch; gap: 28px; margin-left: auto; }
-.desktop-nav a { position: relative; display: flex; align-items: center; color: var(--text-soft); font-size: 14px; font-weight: 600; }
+.desktop-nav a { position: relative; display: flex; align-items: center; color: var(--text-soft); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .desktop-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--primary); transform: scaleX(0); transition: transform .2s; }
 .desktop-nav a:hover, .desktop-nav a.active { color: var(--text); }
 .desktop-nav a.active::after { transform: scaleX(1); }
@@ -220,6 +220,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 3px s
 .select-field { min-width: 98px; padding: 9px 30px 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 13px; }
 .generate-button { width: 100%; min-height: 54px; margin-top: 20px; border-radius: 15px; font-size: 15px; }
 .generation-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
+.generation-note a { color: var(--primary-deep); text-decoration: underline; text-underline-offset: 2px; }
 .guest-usage-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 13px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--text-soft); font-size: 12px; line-height: 1.5; }
 .guest-usage-panel[hidden] { display: none; }
 .guest-usage-panel p { margin: 0; }
