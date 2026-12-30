@@ -6,6 +6,9 @@ export type AgentReadyMode = "official" | "self-hosted";
 
 export const SELF_HOSTED_REPO_URL = "https://github.com/hongweihao/ttsmint-cloudflare";
 export const MCP_SERVER_VERSION = "1.2.0";
+export const MCP_REGISTRY_SERVER_NAME = "io.github.hongweihao/ttsmint";
+export const MCP_SERVER_CARD_SCHEMA_URL = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";
+export const AI_CATALOG_SPEC_VERSION = "1.0";
 export const AGENT_SKILLS_SCHEMA_URL = "https://schemas.agentskills.io/discovery/0.2.0/schema.json";
 export const SKILL_MD_PATH = "/.well-known/agent-skills/ttsmint/SKILL.md";
 export const API_CATALOG_CONTENT_TYPE =
@@ -20,6 +23,7 @@ export function agentReadyModeFor(env: Pick<Env, "DEPLOYMENT_PROFILE">): AgentRe
 export function agentReadyLinkHeader(mode: AgentReadyMode): string {
   const links = [
     '</.well-known/api-catalog>; rel="api-catalog"',
+    '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"',
     '</llms.txt>; rel="describedby"; type="text/plain"',
   ];
   if (mode === "official") {
@@ -51,6 +55,7 @@ function staticResponse(
     headers: {
       "content-type": contentType,
       "cache-control": cacheControl,
+      "referrer-policy": "strict-origin-when-cross-origin",
       "x-content-type-options": "nosniff",
     },
   });
@@ -380,7 +385,7 @@ export function renderSkillMarkdown(origin: string, mode: AgentReadyMode): strin
       "",
       "## Notes",
       "",
-      "- Machine-readable specs: `/openapi.json`, `/.well-known/api-catalog`, `/llms.txt`, and `/health`.",
+      "- Machine-readable specs: `/openapi.json`, `/.well-known/api-catalog`, `/.well-known/ai-catalog.json`, `/llms.txt`, and `/health`.",
       "- Powered by the public Edge online TTS protocol; provided as-is without an enterprise SLA.",
       "",
     ].join("\n");
@@ -412,7 +417,7 @@ export function renderSkillMarkdown(origin: string, mode: AgentReadyMode): strin
     `- \`${origin}\` offers free browser trial generation (up to 500 Unicode characters per try, 2 attempts/day per shared network, 30-second cooldown, resetting at 00:00 UTC) plus unlimited fixed voice sample playback.`,
     "- Programmatic synthesis (`/v1/audio/speech`), MCP (`/mcp`), and user accounts (`/auth/*`) are intentionally disabled on the official website.",
     "- Public health endpoint: `GET /health`.",
-    "- Machine-readable discovery: `/.well-known/api-catalog`, `/openapi.json`, `/llms.txt`, and `/sitemap.xml`.",
+    "- Machine-readable discovery: `/.well-known/api-catalog`, `/.well-known/ai-catalog.json`, `/openapi.json`, `/llms.txt`, and `/sitemap.xml`.",
     "",
     "## 3. Need OpenAI-Compatible TTS API or MCP?",
     "",
@@ -483,6 +488,132 @@ function buildMcpServerCard(origin: string, env: Pick<Env, "MCP_OAUTH_ENABLED">)
   };
 }
 
+function buildAiCatalog(origin: string, mode: AgentReadyMode) {
+  const parsedOrigin = new URL(origin);
+  const hostname = parsedOrigin.hostname;
+  const didIdentifier = `did:web:${parsedOrigin.host.replace(/:/gu, "%3A")}`;
+
+  if (mode === "self-hosted") {
+    const publisher = {
+      identifier: didIdentifier,
+      displayName: "TTSMint Self-Hosted",
+    };
+
+    return {
+      specVersion: AI_CATALOG_SPEC_VERSION,
+      host: {
+        displayName: "TTSMint Self-Hosted",
+        identifier: didIdentifier,
+        documentationUrl: `${origin}/llms.txt`,
+      },
+      entries: [
+        {
+          identifier: `urn:air:${hostname}:ttsmint:mcp`,
+          displayName: "TTSMint MCP Server",
+          type: "application/mcp-server-card+json",
+          version: MCP_SERVER_VERSION,
+          description:
+            "Self-hosted Cloudflare Workers MCP server for neural text-to-speech (322 voices across 75 languages), synchronized SRT/WebVTT subtitles, and signed R2 audio downloads.",
+          tags: ["tts", "text-to-speech", "audio", "subtitles", "mcp", "cloudflare-workers"],
+          publisher,
+          url: `${origin}/.well-known/mcp/server-card.json`,
+        },
+        {
+          identifier: `urn:air:${hostname}:ttsmint:skill`,
+          displayName: "TTSMint Agent Skill",
+          type: "application/agent-skills+md",
+          version: MCP_SERVER_VERSION,
+          description:
+            "Instructions for AI agents to discover neural voices, synthesize MP3 audio and SRT/WebVTT subtitles, and connect via MCP Streamable HTTP.",
+          tags: ["tts", "text-to-speech", "skill", "mcp"],
+          publisher,
+          url: `${origin}${SKILL_MD_PATH}`,
+        },
+        {
+          identifier: `urn:air:${hostname}:ttsmint:openapi`,
+          displayName: "TTSMint Self-Hosted OpenAPI",
+          type: "application/openapi+json",
+          version: MCP_SERVER_VERSION,
+          description:
+            "OpenAPI 3.1.0 specification for OpenAI-compatible speech synthesis, subtitle generation, and voice catalog endpoints.",
+          tags: ["tts", "text-to-speech", "openai-compatible", "openapi"],
+          publisher,
+          url: `${origin}/openapi.json`,
+        },
+      ],
+    };
+  }
+
+  const publisher = {
+    identifier: didIdentifier,
+    displayName: "TTSMint",
+  };
+
+  return {
+    specVersion: AI_CATALOG_SPEC_VERSION,
+    host: {
+      displayName: "TTSMint",
+      identifier: didIdentifier,
+      documentationUrl: `${origin}/llms.txt`,
+    },
+    entries: [
+      {
+        identifier: `urn:air:${hostname}:ttsmint:mcp`,
+        displayName: "TTSMint MCP Server (Self-Hosted)",
+        type: "application/mcp-server-card+json",
+        version: MCP_SERVER_VERSION,
+        description:
+          `Open-source self-hosted Cloudflare Workers MCP server for neural text-to-speech (322 voices across 75 languages) and synchronized SRT/WebVTT subtitles. Deploy your own Worker from ${SELF_HOSTED_REPO_URL} (direct /mcp is disabled on ttsmint.com).`,
+        tags: ["tts", "text-to-speech", "audio", "subtitles", "mcp", "cloudflare-workers", "self-hosted"],
+        publisher,
+        data: {
+          $schema: MCP_SERVER_CARD_SCHEMA_URL,
+          name: MCP_REGISTRY_SERVER_NAME,
+          title: "TTSMint",
+          version: MCP_SERVER_VERSION,
+          description:
+            "Self-hosted Cloudflare Workers TTS MCP server: 322 neural voices, MP3 audio, and SRT/VTT captions.",
+          websiteUrl: `${origin}/`,
+          repository: {
+            source: "github",
+            url: SELF_HOSTED_REPO_URL,
+          },
+          _meta: {
+            "com.ttsmint/deployment": {
+              mode: "self-hosted",
+              hostedMcpEnabled: false,
+              note:
+                `Direct /mcp is intentionally disabled on ttsmint.com. Deploy the open-source Cloudflare Worker from ${SELF_HOSTED_REPO_URL} to connect via Streamable HTTP (/mcp) with Bearer API keys or OAuth 2.1.`,
+            },
+          },
+        },
+      },
+      {
+        identifier: `urn:air:${hostname}:ttsmint:skill`,
+        displayName: "TTSMint Agent Skill",
+        type: "application/agent-skills+md",
+        version: MCP_SERVER_VERSION,
+        description:
+          "Discover 322 neural voices via GET /v1/voices, review ttsmint.com trial limits, and deploy ttsmint-cloudflare for OpenAI-compatible TTS API and MCP access.",
+        tags: ["tts", "text-to-speech", "skill", "voices"],
+        publisher,
+        url: `${origin}${SKILL_MD_PATH}`,
+      },
+      {
+        identifier: `urn:air:${hostname}:ttsmint:openapi`,
+        displayName: "TTSMint Public OpenAPI",
+        type: "application/openapi+json",
+        version: MCP_SERVER_VERSION,
+        description:
+          "OpenAPI 3.1.0 specification for public voice catalog and health endpoints on ttsmint.com.",
+        tags: ["tts", "text-to-speech", "voices", "openapi"],
+        publisher,
+        url: `${origin}/openapi.json`,
+      },
+    ],
+  };
+}
+
 function buildSelfHostedLlmsTxt(origin: string): string {
   return [
     "# TTSMint (Self-Hosted)",
@@ -501,6 +632,7 @@ function buildSelfHostedLlmsTxt(origin: string): string {
     `- [Speech + Subtitles (POST /v1/audio/speech_subtitles)](${origin}/v1/audio/speech_subtitles): Synthesize base64 MP3 audio with synchronized SRT or WebVTT captions.`,
     `- [MCP Streamable HTTP (/mcp)](${origin}/mcp): Model Context Protocol endpoint exposing list_voices, generate_speech, and list_recent_generations.`,
     `- [MCP Server Card](${origin}/.well-known/mcp/server-card.json): Machine-readable MCP discovery metadata.`,
+    `- [AI Catalog](${origin}/.well-known/ai-catalog.json): AI Catalog v1.0 manifest indexing the MCP Server Card, Agent Skills, and OpenAPI.`,
     `- [API Catalog (RFC 9727)](${origin}/.well-known/api-catalog): Linkset index of API endpoints and documentation.`,
     `- [OpenAPI 3.1 Specification](${origin}/openapi.json): Machine-readable OpenAPI 3.1.0 schema.`,
     `- [Agent Skills Index](${origin}/.well-known/agent-skills/index.json): Agent Skills v0.2.0 discovery manifest.`,
@@ -526,6 +658,15 @@ export async function handleAgentReadyRequest(
   if (pathname === "/.well-known/api-catalog") {
     if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed();
     return staticResponse(request, JSON.stringify(buildApiCatalog(origin, mode)), API_CATALOG_CONTENT_TYPE);
+  }
+
+  if (pathname === "/.well-known/ai-catalog.json") {
+    if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed();
+    return staticResponse(
+      request,
+      JSON.stringify(buildAiCatalog(origin, mode)),
+      "application/json; charset=utf-8",
+    );
   }
 
   if (pathname === "/openapi.json") {

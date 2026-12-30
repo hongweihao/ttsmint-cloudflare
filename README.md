@@ -2,6 +2,8 @@
 
 English | [简体中文](./README.zh-CN.md)
 
+[![hongweihao/ttsmint-cloudflare MCP server](https://glama.ai/mcp/servers/hongweihao/ttsmint-cloudflare/badges/score.svg)](https://glama.ai/mcp/servers/hongweihao/ttsmint-cloudflare)
+
 Self-hosted, OpenAI-compatible text-to-speech and MCP server running directly on Cloudflare Workers — no VPS or Docker required. Includes an English Web UI, MP3 + SRT/VTT subtitles, ChatGPT OAuth, local accounts, and built-in usage quotas.
 
 **Try it online (no sign-up):** [https://ttsmint.com/](https://ttsmint.com/)
@@ -149,6 +151,8 @@ with client.audio.speech.with_streaming_response.create(
 ```
 
 ## MCP & ChatGPT Integration
+
+Before deploying, you can browse the exposed tools, check the quality score, or test the server online with [MCP Inspector](https://glama.ai/mcp/inspector) on the [Glama MCP server listing](https://glama.ai/mcp/servers/hongweihao/ttsmint-cloudflare).
 
 ### Generic MCP clients (Streamable HTTP)
 

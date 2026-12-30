@@ -2,6 +2,8 @@
 
 [English](./README.md) | 简体中文
 
+[![hongweihao/ttsmint-cloudflare MCP server](https://glama.ai/mcp/servers/hongweihao/ttsmint-cloudflare/badges/score.svg)](https://glama.ai/mcp/servers/hongweihao/ttsmint-cloudflare)
+
 部署在 Cloudflare Workers 上的开源文本转语音（TTS）与 MCP 服务，不需要 VPS 或 Docker。开箱即带英文网页端、OpenAI 兼容语音接口、MP3 + SRT/VTT 字幕、ChatGPT OAuth、本地账号登录和配额管理。
 
 **免注册在线体验：** [https://ttsmint.com/](https://ttsmint.com/)
@@ -149,6 +151,8 @@ with client.audio.speech.with_streaming_response.create(
 ```
 
 ## 连接 MCP 与 ChatGPT
+
+部署前也可以先在 [Glama MCP 目录页](https://glama.ai/mcp/servers/hongweihao/ttsmint-cloudflare) 浏览该 MCP Server 的工具定义与质量评分，或通过 [MCP Inspector](https://glama.ai/mcp/inspector) 在线调试。
 
 ### 通用 MCP 客户端（Streamable HTTP）
 

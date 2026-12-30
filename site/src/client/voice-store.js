@@ -9,13 +9,14 @@ export const KOREAN_DEFAULT_VOICE = Object.freeze({ ShortName: 'v_ceb75c7a', Fri
 export const JAPANESE_DEFAULT_VOICE = Object.freeze({ ShortName: 'v_19190392', FriendlyName: 'Juno Cove', Locale: 'ja-JP', Languages: ['ja'], Gender: 'Female', Audience: 'Adult', Traits: [], PreviewEligible: true, Revision: 1, RecommendedRank: 1 });
 export const SPANISH_DEFAULT_VOICE = Object.freeze({ ShortName: 'v_caf707cf', FriendlyName: 'Nova Vale', Locale: 'es-ES', Languages: ['es'], Gender: 'Female', Audience: 'Adult', Traits: [], PreviewEligible: true, Revision: 1, RecommendedRank: 1 });
 export const FRENCH_DEFAULT_VOICE = Object.freeze({ ShortName: 'v_02249229', FriendlyName: 'Grove Stone', Locale: 'fr-FR', Languages: ['fr'], Gender: 'Female', Audience: 'Adult', Traits: [], PreviewEligible: false, Revision: 1 });
+export const GERMAN_DEFAULT_VOICE = Object.freeze({ ShortName: 'v_a2ddddf6', FriendlyName: 'Harbor North', Locale: 'de-DE', Languages: ['de'], Gender: 'Female', Audience: 'Adult', Traits: [], PreviewEligible: false, Revision: 1 });
 
 export function defaultVoiceForLocale(locale) {
   return ({ ko: KOREAN_DEFAULT_VOICE, ja: JAPANESE_DEFAULT_VOICE, es: SPANISH_DEFAULT_VOICE })[locale] || FALLBACK_VOICE;
 }
 
 export function defaultVoiceById(id) {
-  return [KOREAN_DEFAULT_VOICE, JAPANESE_DEFAULT_VOICE, SPANISH_DEFAULT_VOICE, FRENCH_DEFAULT_VOICE].find((voice) => voice.ShortName === id) || FALLBACK_VOICE;
+  return [KOREAN_DEFAULT_VOICE, JAPANESE_DEFAULT_VOICE, SPANISH_DEFAULT_VOICE, FRENCH_DEFAULT_VOICE, GERMAN_DEFAULT_VOICE].find((voice) => voice.ShortName === id) || FALLBACK_VOICE;
 }
 
 export function isPublicVoice(value) {

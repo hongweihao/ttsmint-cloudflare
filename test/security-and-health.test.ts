@@ -86,6 +86,7 @@ describe("self-hosted security boundaries & health checks", () => {
     expect(resp.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(resp.headers.get("Vary")).toContain("Accept");
     expect(resp.headers.get("Link")).toContain('</.well-known/api-catalog>; rel="api-catalog"');
+    expect(resp.headers.get("Link")).toContain('</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"');
     expect(resp.headers.get("Link")).toContain('</.well-known/mcp/server-card.json>; rel="https://modelcontextprotocol.io/rel/server-card"');
 
     const mdResp = await worker.fetch(new Request(`${ORIGIN}/`, { headers: { Accept: "text/markdown" } }), htmlEnv);
@@ -140,6 +141,40 @@ describe("self-hosted security boundaries & health checks", () => {
 
     const llmsResp = await worker.fetch(new Request(`${ORIGIN}/llms.txt`), env);
     expect(llmsResp.status).toBe(200);
-    expect(await llmsResp.text()).toContain("# TTSMint (Self-Hosted)");
+    const llmsText = await llmsResp.text();
+    expect(llmsText).toContain("# TTSMint (Self-Hosted)");
+    expect(llmsText).toContain(`${ORIGIN}/.well-known/ai-catalog.json`);
+
+    const aiCatalogResp = await worker.fetch(new Request(`${ORIGIN}/.well-known/ai-catalog.json`), env);
+    expect(aiCatalogResp.status).toBe(200);
+    expect(aiCatalogResp.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
+    expect(aiCatalogResp.headers.get("Cache-Control")).toBe("public, max-age=300");
+    expect(aiCatalogResp.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(aiCatalogResp.headers.get("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
+
+    const aiCatalogHead = await worker.fetch(new Request(`${ORIGIN}/.well-known/ai-catalog.json`, { method: "HEAD" }), env);
+    expect(aiCatalogHead.status).toBe(200);
+    expect(await aiCatalogHead.text()).toBe("");
+
+    const aiCatalogJson = await aiCatalogResp.json() as {
+      specVersion: string;
+      host: { displayName: string; identifier: string; documentationUrl: string };
+      entries: Array<{ identifier: string; type: string; url?: string; data?: unknown }>;
+    };
+    expect(aiCatalogJson.specVersion).toBe("1.0");
+    expect(aiCatalogJson.host).toEqual({
+      displayName: "TTSMint Self-Hosted",
+      identifier: "did:web:self-hosted.example",
+      documentationUrl: `${ORIGIN}/llms.txt`,
+    });
+    const mcpEntry = aiCatalogJson.entries.find((entry) => entry.type === "application/mcp-server-card+json");
+    expect(mcpEntry).toBeDefined();
+    expect(mcpEntry?.url).toBe(`${ORIGIN}/.well-known/mcp/server-card.json`);
+    expect(mcpEntry?.data).toBeUndefined();
+    for (const entry of aiCatalogJson.entries) {
+      expect(typeof entry.url).toBe("string");
+      const entryResp = await worker.fetch(new Request(entry.url as string), env);
+      expect(entryResp.status, entry.url).toBe(200);
+    }
   });
 });
